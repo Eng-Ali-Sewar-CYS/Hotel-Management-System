@@ -55,8 +55,8 @@
 
 ```bash
 # استنساخ المشروع
-git clone https://github.com/your-username/hotel-management-system.git
-cd hotel-management-system
+git clone https://github.com/Eng-sadiq-CYS-su/Hotel-Management-System.git
+cd Hotel-Management-System
 
 # إنشاء البيئة الافتراضية
 python -m venv venv
