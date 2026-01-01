@@ -2837,7 +2837,7 @@ export DATABASE_URL=postgresql://user:password@localhost/hotel_db
 **صادق صالح الموبدي**
 - 📧 **البريد الإلكتروني:** 24164164@su.edu.ye
 - 📱 **الهاتف:** +967-782-764-176
-- 🌐 **الموقع:** [GitHub Profile](https://github.com/Eng-sadiq-CYS-su)
+- 🌐 **الموقع:** [GitHub Profile](https://github.com/sadoon-almobdi)
 - 💼 **LinkedIn:** [Professional Profile](https://www.linkedin.com/in/sadiq-al-mubdi-3b8389387/)
 
 ### 21.2 معلومات الشركة

@@ -68,7 +68,7 @@ node --version
 
 #### 1. استنساخ المشروع:
 ```bash
-git clone https://github.com/Eng-sadiq-CYS-su/Hotel-Management-System.git
+git clone https://github.com/sadoon-almobdi/hotel-management-system.git
 cd Hotel-Management-System
 ```
 
@@ -441,7 +441,7 @@ git push origin feature/your-feature --force-with-lease
 
 ```bash
 # 1. استنسخ المشروع
-git https://github.com/Eng-sadiq-CYS-su/Hotel-Management-System.git
+git clone https://github.com/sadoon-almobdi/hotel-management-system.git
 
 # 2. أنشئ فرعاً
 git checkout -b my-first-contribution
@@ -483,4 +483,4 @@ git push origin my-first-contribution
 
 **📅 تاريخ التحديث:** يناير 2026
 **📧 للاستفسارات:** 24164164@su.edu.ye
-**🌐 الموقع:** [GitHub Repository](https://github.com/Eng-sadiq-CYS-su/Hotel-Management-System.git)
+**🌐 الموقع:** [GitHub Repository](https://github.com/sadoon-almobdi/hotel-management-system)

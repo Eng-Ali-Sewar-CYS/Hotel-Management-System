@@ -54,7 +54,7 @@
 ### ⚡ التثبيت
 
 ```bash
-git clone https://github.com/Eng-sadiq-CYS-su/Hotel-Management-System.git
+git clone https://github.com/sadoon-almobdi/hotel-management-system.git
 cd Hotel-Management-System
 
 # إنشاء البيئة الافتراضية
@@ -148,7 +148,7 @@ hotel-with-intigarivty/
 ### 📋 إعداد البيئة التطويرية
 
 ```bash
-git clone https://github.com/Eng-sadiq-CYS-su/Hotel-Management-System.git
+git clone https://github.com/sadoon-almobdi/hotel-management-system.git
 
 # إعداد البيئة
 python -m venv venv
@@ -212,7 +212,7 @@ pytest tests/test_user_model.py -v
 **صادق صالح الموبدي**
 - 📧 24164164@su.edu.ye
 - 📱 +967-782764176
-- 🌐 [GitHub](https://github.com/Eng-sadiq-CYS-su)
+- 🌐 [GitHub](https://github.com/sadoon-almobdi)
 
 ### 🏢 معلومات الشركة
 **شركة تقنية المعلومات المتقدمة**
@@ -223,7 +223,7 @@ pytest tests/test_user_model.py -v
 
 - **[📖 التوثيق الشامل](reports%20and%20documentations/COMPREHENSIVE_HOTEL_SYSTEM_DOCUMENTATION.md)**
 - **[📚 دليل المساهمة](CONTRIBUTING.md)**
-- **[🐛 الإبلاغ عن مشاكل](https://github.com/Eng-sadiq-CYS-su/Hotel-Management-System/issues)**
+- **[🐛 الإبلاغ عن مشاكل](https://github.com/sadoon-almobdi/hotel-management-system/issues)**
 
 ## 📄 الترخيص
 
