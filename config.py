@@ -1,0 +1,102 @@
+"""
+تكوينات النظام - Hotel Management System
+يحتوي على الإعدادات الأساسية والأمان للتطبيق
+"""
+import os
+from datetime import timedelta
+
+class Config:
+    """التكوينات الأساسية للتطبيق"""
+    
+    # Security Keys
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-hotel-secret-key-change-in-production-12345678'
+    
+    # Database Configuration
+    BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
+        'sqlite:///' + os.path.join(BASE_DIR, 'instance', 'hotel.db')
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ECHO = False  # Set to True for debugging SQL queries
+    
+    # Session Configuration
+    SESSION_COOKIE_SECURE = True  # في بيئة الإنتاج مع HTTPS
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = 'Lax'
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=12)
+    
+    # Login Configuration
+    REMEMBER_COOKIE_SECURE = True
+    REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_DURATION = timedelta(days=7)
+    
+    # Upload Configuration
+    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max file size
+    UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
+    ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
+    
+    # Pagination
+    ITEMS_PER_PAGE = 20
+    
+    # Application Settings
+    APP_NAME = 'نظام إدارة الفنادق الفاخر'
+    APP_VERSION = '1.0.0'
+    
+    # Security Headers
+    SECURITY_HEADERS = {
+        'X-Frame-Options': 'SAMEORIGIN',
+        'X-Content-Type-Options': 'nosniff',
+        'X-XSS-Protection': '1; mode=block',
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'
+    }
+    
+    # Rate Limiting (for future implementation)
+    RATELIMIT_ENABLED = True
+    RATELIMIT_DEFAULT = "100 per hour"
+    RATELIMIT_STORAGE_URL = "memory://"
+    
+    # Email Configuration (for future notifications)
+    MAIL_SERVER = os.environ.get('MAIL_SERVER')
+    MAIL_PORT = int(os.environ.get('MAIL_PORT') or 587)
+    MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS', 'true').lower() in ['true', 'on', '1']
+    MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
+    MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
+    
+    # Backup Configuration
+    BACKUP_ENABLED = True
+    BACKUP_FOLDER = os.path.join(BASE_DIR, 'backups')
+    BACKUP_RETENTION_DAYS = 30
+
+
+class DevelopmentConfig(Config):
+    """تكوينات بيئة التطوير"""
+    DEBUG = True
+    TESTING = False
+    SESSION_COOKIE_SECURE = False
+    REMEMBER_COOKIE_SECURE = False
+
+
+class ProductionConfig(Config):
+    """تكوينات بيئة الإنتاج"""
+    DEBUG = False
+    TESTING = False
+    # في الإنتاج، يجب أن يكون SECRET_KEY من متغيرات البيئة
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'prod-secret-key-change-in-production'
+    if SECRET_KEY == 'prod-secret-key-change-in-production':
+        print("WARNING: Using default SECRET_KEY in production. Please set SECRET_KEY environment variable.")
+
+
+class TestingConfig(Config):
+    """تكوينات بيئة الاختبار"""
+    TESTING = True
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
+    WTF_CSRF_ENABLED = False
+
+
+# اختيار التكوين بناءً على البيئة
+config = {
+    'development': DevelopmentConfig,
+    'production': ProductionConfig,
+    'testing': TestingConfig,
+    'default': DevelopmentConfig
+}
+

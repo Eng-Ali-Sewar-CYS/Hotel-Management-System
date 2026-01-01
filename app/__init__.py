@@ -1,0 +1,125 @@
+"""
+Hotel Management System - Application Factory
+نظام إدارة الفنادق - مصنع التطبيق
+"""
+from flask import Flask, redirect, url_for, render_template
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager
+from flask_migrate import Migrate
+import os
+
+# Initialize extensions
+db = SQLAlchemy()
+login_manager = LoginManager()
+migrate = Migrate()
+
+
+def create_app(config_name='development'):
+    """
+    مصنع التطبيق - Application Factory
+    يقوم بإنشاء وتكوين تطبيق Flask
+    """
+    app = Flask(__name__)
+    
+    # Load configuration
+    from config import config
+    app.config.from_object(config[config_name])
+    
+    # Ensure required directories exist
+    os.makedirs(app.config.get('UPLOAD_FOLDER', 'uploads'), exist_ok=True)
+    os.makedirs(app.config.get('BACKUP_FOLDER', 'backups'), exist_ok=True)
+    os.makedirs(os.path.join(app.root_path, '..', 'instance'), exist_ok=True)
+    
+    # Initialize extensions with app
+    db.init_app(app)
+    login_manager.init_app(app)
+    migrate.init_app(app, db)
+    
+    # Configure login manager
+    login_manager.login_view = 'auth.login'
+    login_manager.login_message = 'الرجاء تسجيل الدخول للوصول إلى هذه الصفحة.'
+    login_manager.login_message_category = 'warning'
+    
+    # User loader for Flask-Login
+    from app.models.user import User
+    from app.models.system_setting import SystemSetting
+    from app.models.system_notification import SystemNotification
+    
+    @login_manager.user_loader
+    def load_user(user_id):
+        return User.query.get(int(user_id))
+    
+    # Register blueprints
+    register_blueprints(app)
+    
+    # Register error handlers
+    register_error_handlers(app)
+    
+    # Add security headers
+    @app.after_request
+    def set_security_headers(response):
+        headers = app.config.get('SECURITY_HEADERS', {})
+        for header, value in headers.items():
+            response.headers[header] = value
+        return response
+    
+    # Root route
+    @app.route('/')
+    def index():
+        return redirect(url_for('auth.login'))
+    
+    return app
+
+
+def register_blueprints(app):
+    """تسجيل جميع blueprints"""
+    from app.blueprints.auth import auth_bp
+    from app.blueprints.dashboard import dashboard_bp
+    from app.blueprints.users import users_bp
+    from app.blueprints.customers import customers_bp
+    from app.blueprints.rooms import rooms_bp
+    from app.blueprints.bookings import bookings_bp
+    from app.blueprints.payments import payments_bp
+    from app.blueprints.reports import reports_bp
+    from app.blueprints.audit_logs import audit_bp
+    from app.blueprints.surveillance import surveillance_bp
+    from app.blueprints.system_settings import system_settings_bp
+    from app.blueprints.smart_entry import smart_entry_bp
+
+    app.register_blueprint(auth_bp, url_prefix='/auth')
+    app.register_blueprint(dashboard_bp, url_prefix='/dashboard')
+    app.register_blueprint(users_bp, url_prefix='/users')
+    app.register_blueprint(customers_bp, url_prefix='/customers')
+    app.register_blueprint(rooms_bp, url_prefix='/rooms')
+    app.register_blueprint(bookings_bp, url_prefix='/bookings')
+    app.register_blueprint(payments_bp, url_prefix='/payments')
+    app.register_blueprint(reports_bp, url_prefix='/reports')
+    app.register_blueprint(audit_bp, url_prefix='/audit')
+    app.register_blueprint(surveillance_bp, url_prefix='/surveillance')
+    app.register_blueprint(system_settings_bp, url_prefix='/settings')
+    app.register_blueprint(smart_entry_bp, url_prefix='/smart-entry')
+
+    # Initialize default system settings
+    with app.app_context():
+        try:
+            SystemSetting.initialize_default_settings()
+        except Exception as e:
+            print(f"Warning: Could not initialize default settings: {e}")
+
+
+def register_error_handlers(app):
+    """تسجيل معالجات الأخطاء"""
+    
+    @app.errorhandler(403)
+    def forbidden(e):
+        return render_template('errors/403.html'), 403
+    
+    @app.errorhandler(404)
+    def not_found(e):
+        return render_template('errors/404.html'), 404
+    
+    @app.errorhandler(500)
+    def internal_error(e):
+        db.session.rollback()
+        return render_template('errors/500.html'), 500
+
