@@ -148,7 +148,6 @@ hotel-with-intigarivty/
 ### 📋 إعداد البيئة التطويرية
 
 ```bash
-# استنساخ المشروع
 git clone https://github.com/Eng-sadiq-CYS-su/Hotel-Management-System.git
 
 # إعداد البيئة
@@ -170,8 +169,8 @@ pytest
 ### 🧪 الاختبارات
 
 ```bash
-# تشغيل جميع الاختبارات
 pytest
+# تشغيل جميع الاختبارات
 
 # تشغيل مع تغطية الكود
 pytest --cov=app --cov-report=html
@@ -346,8 +345,8 @@ pytest tests/test_user_model.py -v
 
 ### إعداد قاعدة البيانات
 ```bash
-# إنشاء الجداول وتهيئة البيانات
 python run.py db upgrade
+# إنشاء الجداول وتهيئة البيانات
 
 # تهيئة الإعدادات الافتراضية
 python setup.py
