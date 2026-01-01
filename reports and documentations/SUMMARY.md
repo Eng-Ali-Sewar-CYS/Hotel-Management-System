@@ -287,7 +287,7 @@
 **صادق صالح الموبدي**
 - 📧 **البريد الإلكتروني:** 24164164@su.edu.ye
 - 📱 **الهاتف:** +967-782764176
-- 🌐 **GitHub:** [sadoon-almobdi](https://github.com/sadoon-almobdi)
+- 🌐 **GitHub:** [sadiq-almubdi](https://github.com/Eng-sadiq-CYS-su)
 
 ### 🏢 **الشركة**
 **شركة تقنية المعلومات المتقدمة**
