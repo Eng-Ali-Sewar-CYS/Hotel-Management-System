@@ -2134,7 +2134,7 @@ TOTAL                 1245     45    96%
 صفحة تسجيل الدخول هي نقطة الدخول الأولى للنظام. تحتوي على نموذج آمن مع التحقق من البيانات والحماية من هجمات CSRF.
 
 #### لقطة شاشة:
-![صفحة تسجيل الدخول](./login_page.png)
+![صفحة تسجيل الدخول](reports_and_documentations/login_page.png)
 
 ### 15.3 لوحة التحكم الرئيسية
 
@@ -2142,28 +2142,28 @@ TOTAL                 1245     45    96%
 لوحة التحكم الرئيسية تعرض نظرة شاملة على حالة الفندق مع إحصائيات حية ورسوم بيانية تفاعلية.
 
 #### لقطة شاشة:
-![لوحة التحكم الرئيسية](./dashboard.png)
+![لوحة التحكم الرئيسية](reports_and_documentations/dashboard.png)
 
 ### 15.4 إدارة المستخدمين
 
 #### لقطة شاشة:
-![إدارة المستخدمين](./users_management.png)
+![إدارة المستخدمين](reports_and_documentations/users_management.png)
 
 ### 15.5 إدارة العملاء
 
 #### لقطة شاشة:
-![إدارة العملاء](./customers_management.png)
+![إدارة العملاء](reports_and_documentations/customers_management.png)
 
 ### 15.6 إدارة الغرف
 
 #### لقطة شاشة:
-![إدارة الغرف](rooms_management.png)
+![إدارة الغرف](reports_and_documentations/rooms_management.png)
 
 ### 15.7 نظام الحجوزات
-![إدارة الغرف](./rooms_management.png)
+![إدارة الغرف](reports_and_documentations/rooms_management.png)
 
 #### لقطة شاشة:
-![إدارة الحجوزات](./bookings_management.png)
+![إدارة الحجوزات](reports_and_documentations/bookings_management.png)
 
 ### 15.8 الخاتمة الواجهات
 
