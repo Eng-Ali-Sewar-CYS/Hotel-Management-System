@@ -29,6 +29,11 @@ MarkupSafe==3.0.2
 # For Production (optional)
 gunicorn==23.0.0
 psycopg2-binary
+Flask-Limiter
+redis
+Flask-JWT-Extended
+pyotp
+prometheus-flask-exporter
 
 # Development Tools (optional)
 pytest==8.3.3

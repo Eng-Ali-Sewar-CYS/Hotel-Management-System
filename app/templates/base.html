@@ -391,9 +391,15 @@
             {% endif %}
 
             <a href="{{ url_for('rooms.list_rooms') }}"
-                class="nav-link {% if request.blueprint == 'rooms' %}active{% endif %}">
+                class="nav-link {% if request.endpoint == 'rooms.list_rooms' %}active{% endif %}">
                 <i class="bi bi-door-closed"></i>
                 <span>الغرف</span>
+            </a>
+
+            <a href="{{ url_for('rooms.housekeeping') }}"
+                class="nav-link {% if request.endpoint == 'rooms.housekeeping' %}active{% endif %}">
+                <i class="bi bi-stars"></i>
+                <span>خدمات الغرف</span>
             </a>
 
             {% if current_user.has_permission('view_smart_entry') %}
@@ -446,7 +452,13 @@
                 <i class="bi bi-shield-check"></i>
                 <span>سجلات التدقيق</span>
             </a>
+            <a href="{{ url_for('monitoring.soc_dashboard') }}"
+                class="nav-link {% if request.endpoint == 'monitoring.soc_dashboard' %}active{% endif %}">
+                <i class="bi bi-activity"></i>
+                <span>غرفة العمليات (SOC)</span>
+            </a>
             {% endif %}
+
 
             {% if current_user.is_admin() %}
             <a href="{{ url_for('system_settings.index') }}"

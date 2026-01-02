@@ -7,6 +7,7 @@ from app.blueprints.rooms import rooms_bp
 from app.models.room import Room
 from app.models.audit_log import AuditLog
 from app import db
+from datetime import datetime
 
 
 @rooms_bp.route('/')
@@ -260,4 +261,34 @@ def delete_room(room_id):
     
     flash(f'تم حذف الغرفة {room_number} بنجاح', 'success')
     return redirect(url_for('rooms.list_rooms'))
+
+
+@rooms_bp.route('/housekeeping')
+@login_required
+def housekeeping():
+    """لوحة تحكم خدمات الغرف (Housekeeping)"""
+    from app.services.room_service import RoomService
+    cleaning_rooms = Room.query.filter_by(status='cleaning').all()
+    maintenance_rooms = Room.query.filter_by(status='maintenance').all()
+    
+    return render_template(
+        'rooms/housekeeping.html',
+        cleaning_rooms=cleaning_rooms,
+        maintenance_rooms=maintenance_rooms,
+        now=datetime.now()
+    )
+
+@rooms_bp.route('/housekeeping/complete/<int:room_id>', methods=['POST'])
+@login_required
+def complete_cleaning(room_id):
+    """تأكيد الانتهاء من التنظيف أو الصيانة"""
+    from app.services.room_service import RoomService
+    success, msg = RoomService.change_status(room_id, 'available', current_user, ip_address=request.remote_addr)
+    
+    if success:
+        flash(f'الغرفة أصبحت جاهزة للاستخدام ✅', 'success')
+    else:
+        flash(msg, 'danger')
+        
+    return redirect(url_for('rooms.housekeeping'))
 

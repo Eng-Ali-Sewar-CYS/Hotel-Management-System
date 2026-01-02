@@ -17,14 +17,22 @@ def list_customers():
     search_query = request.args.get('search', '').strip()
     
     if search_query:
-        customers = Customer.query.filter(
-            (Customer.full_name.contains(search_query)) |
-            (Customer.phone.contains(search_query)) |
-            (Customer.email.contains(search_query)) |
-            (Customer.id_card_number.contains(search_query))
-        ).order_by(Customer.created_at.desc()).all()
+        # 1. Search by Name (Plaintext)
+        results = Customer.query.filter(Customer.full_name.contains(search_query)).all()
+        
+        # 2. Search by Hash (Exact match for phone or ID)
+        customer_by_phone = Customer.find_by_phone(search_query)
+        if customer_by_phone and customer_by_phone not in results:
+            results.append(customer_by_phone)
+            
+        customer_by_id = Customer.find_by_id_card(search_query)
+        if customer_by_id and customer_by_id not in results:
+            results.append(customer_by_id)
+            
+        customers = results
     else:
         customers = Customer.query.order_by(Customer.created_at.desc()).all()
+
     
     return render_template('customers/list.html', customers=customers, search_query=search_query)
 
@@ -43,10 +51,11 @@ def add_customer():
     form = CustomerForm()
     
     if form.validate_on_submit():
-        # التحقق من عدم التكرار
-        if Customer.query.filter((Customer.id_card_number==form.national_id.data) | (Customer.phone==form.phone.data)).first():
+        # التحقق من عدم التكرار باستخدام الـ Blind Index (البحث الآمن بالهاش)
+        if Customer.find_by_id_card(form.national_id.data) or Customer.find_by_phone(form.phone.data):
             flash('العميل موجود بالفعل (رقم الهوية أو الهاتف مكرر)', 'danger')
             return render_template('customers/add.html', form=form)
+
 
         # تجهيز البيانات
         customer_data = {
@@ -145,12 +154,13 @@ def verify_otp(pending_id):
             # استرجاع البيانات المخزنة
             data = pending_reg.get_data()
             
-            # التأكد النهائي من عدم التكرار (قد يكون شخص آخر سجل بنفس الرقم في هذه الدقائق)
-            if Customer.query.filter_by(id_card_number=data['id_card_number']).first():
+            # التأكد النهائي من عدم التكرار باستخدام الـ Blind Index
+            if Customer.find_by_id_card(data['id_card_number']):
                 db.session.delete(pending_reg)
                 db.session.commit()
                 flash('للأسف تم تسجيل عميل بنفس البيانات قبل قليل.', 'warning')
                 return redirect(url_for('customers.list_customers'))
+
 
             # الحفظ النهائي في جدول العملاء
             customer = Customer(

@@ -4,6 +4,7 @@ Camera Model - نموذج الكاميرا
 """
 from app import db
 from datetime import datetime
+from app.services.encryption_service import EncryptionService
 
 
 class Camera(db.Model):
@@ -28,8 +29,8 @@ class Camera(db.Model):
     camera_type = db.Column(db.String(50))
     # Types: dome, bullet, ptz (pan-tilt-zoom), fixed
     
-    ip_address = db.Column(db.String(45))
-    rtsp_url = db.Column(db.String(255))  # رابط البث المباشر
+    _ip_address = db.Column('ip_address', db.String(255))
+    _rtsp_url = db.Column('rtsp_url', db.String(512)) # RTSP urls can be long
     
     # Features
     has_audio = db.Column(db.Boolean, default=False)
@@ -72,6 +73,23 @@ class Camera(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     installed_date = db.Column(db.Date)
+
+    # Encryption Helpers
+    @property
+    def ip_address(self):
+        return EncryptionService.decrypt(self._ip_address)
+
+    @ip_address.setter
+    def ip_address(self, value):
+        self._ip_address = EncryptionService.encrypt(value)
+
+    @property
+    def rtsp_url(self):
+        return EncryptionService.decrypt(self._rtsp_url)
+
+    @rtsp_url.setter
+    def rtsp_url(self, value):
+        self._rtsp_url = EncryptionService.encrypt(value)
     
     def is_online(self):
         """التحقق من أن الكاميرا متصلة"""

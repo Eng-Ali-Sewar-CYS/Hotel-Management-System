@@ -29,191 +29,91 @@ def list_bookings():
     return render_template('bookings/list.html', bookings=bookings, status_filter=status_filter)
 
 
+@bookings_bp.route('/<int:booking_id>')
+@login_required
+def view_booking(booking_id):
+    """عرض تفاصيل الحجز"""
+    booking = Booking.query.get_or_404(booking_id)
+    payments = booking.payments.all()
+    return render_template('bookings/view.html', booking=booking, payments=payments)
+
+
+
 @bookings_bp.route('/add', methods=['GET', 'POST'])
 @login_required
 def add_booking():
     """إضافة حجز جديد"""
-    # التحقق من الصلاحيات
     if not current_user.can_manage_bookings():
         return redirect(url_for('auth.unauthorized'))
     
     from app.blueprints.bookings.forms import BookingForm
+    from app.services.booking_service import BookingService
     
     form = BookingForm()
-    
-    # تعبئة الخيارات
     form.customer_id.choices = [(c.id, f"{c.full_name} ({c.phone})") for c in Customer.query.order_by(Customer.full_name).all()]
     form.room_id.choices = [(r.id, f"غرفة {r.room_number} - {r.room_type} ({r.price_per_night} ريال)") for r in Room.query.filter_by(status='available').order_by(Room.room_number).all()]
     
     if form.validate_on_submit():
-        room = Room.query.get(form.room_id.data)
+        booking, msg = BookingService.create_booking(current_user, form)
         
-        # التحقق مرة أخرى من توفر الغرفة (Race Condition Safety)
-        if not room.is_available():
-            flash('عذراً، الغرفة لم تعد متاحة.', 'danger')
-            return render_template('bookings/add.html', form=form)
-
-        # إنشاء الحجز
-        booking = Booking(
-            customer_id=form.customer_id.data,
-            room_id=form.room_id.data,
-            check_in_date=datetime.combine(form.check_in_date.data, datetime.min.time()),
-            check_out_date=datetime.combine(form.check_out_date.data, datetime.min.time()),
-            number_of_guests=form.adults.data + form.children.data,
-            number_of_adults=form.adults.data,
-            number_of_children=form.children.data,
-            room_price_per_night=room.price_per_night,
-            notes=form.notes.data,
-            booking_source='walk_in',
-            status='confirmed',
-            created_by_id=current_user.id
-        )
-        
-        booking.calculate_booking_details()
-        room.status = 'reserved'
-        
-        db.session.add(booking)
-        db.session.commit()
-        
-        AuditLog.log_booking_create(current_user, booking, request.remote_addr)
-        
-        flash(f'تم إنشاء الحجز {booking.booking_number} بنجاح', 'success')
-        return redirect(url_for('bookings.view_booking', booking_id=booking.id))
+        if booking:
+            flash(f'تم إنشاء الحجز {booking.booking_number} بنجاح', 'success')
+            return redirect(url_for('bookings.view_booking', booking_id=booking.id))
+        else:
+            flash(msg, 'danger')
     
     return render_template('bookings/add.html', form=form)
-
-
-@bookings_bp.route('/view/<int:booking_id>')
-@login_required
-def view_booking(booking_id):
-    """عرض تفاصيل حجز"""
-    booking = Booking.query.get_or_404(booking_id)
-    
-    # الحصول على المدفوعات
-    payments = booking.payments.all()
-    
-    return render_template('bookings/view.html', booking=booking, payments=payments)
-
 
 @bookings_bp.route('/check-in/<int:booking_id>', methods=['POST'])
 @login_required
 def check_in(booking_id):
     """تسجيل دخول نزيل"""
-    # التحقق من الصلاحيات
     if not current_user.can_manage_bookings():
         return redirect(url_for('auth.unauthorized'))
     
-    booking = Booking.query.get_or_404(booking_id)
+    from app.services.booking_service import BookingService
+    success, msg = BookingService.check_in_booking(current_user, booking_id, request.remote_addr)
     
-    if booking.status != 'confirmed':
-        flash('لا يمكن تسجيل دخول لهذا الحجز', 'danger')
-        return redirect(url_for('bookings.view_booking', booking_id=booking_id))
-    
-    # تسجيل الدخول
-    booking.check_in(user_id=current_user.id)
-    db.session.commit()
-    
-    # تسجيل في سجل التدقيق
-    AuditLog.log_action(
-        user=current_user,
-        action='check_in',
-        action_type='booking',
-        description=f'تسجيل دخول للحجز {booking.booking_number}',
-        target_type='Booking',
-        target_id=booking.id,
-        target_name=booking.booking_number,
-        ip_address=request.remote_addr
-    )
-    
-    flash(f'تم تسجيل دخول الحجز {booking.booking_number} بنجاح', 'success')
+    if success:
+        flash(msg, 'success')
+    else:
+        flash(msg, 'danger')
+        
     return redirect(url_for('bookings.view_booking', booking_id=booking_id))
-
 
 @bookings_bp.route('/check-out/<int:booking_id>', methods=['POST'])
 @login_required
 def check_out(booking_id):
     """تسجيل خروج نزيل"""
-    # التحقق من الصلاحيات
     if not current_user.can_manage_bookings():
         return redirect(url_for('auth.unauthorized'))
     
-    booking = Booking.query.get_or_404(booking_id)
-    
-    if booking.status != 'checked_in':
-        flash('لا يمكن تسجيل خروج لهذا الحجز', 'danger')
-        return redirect(url_for('bookings.view_booking', booking_id=booking_id))
-    
-    # التحقق من سداد المبلغ الكامل
-    if booking.amount_due > 0:
-        flash('يجب سداد المبلغ المتبقي قبل تسجيل الخروج', 'warning')
-        return redirect(url_for('bookings.view_booking', booking_id=booking_id))
-    
-    # تسجيل الخروج
-    booking.check_out(user_id=current_user.id)
-    db.session.commit()
-    
-    # تسجيل في سجل التدقيق
-    AuditLog.log_action(
-        user=current_user,
-        action='check_out',
-        action_type='booking',
-        description=f'تسجيل خروج للحجز {booking.booking_number}',
-        target_type='Booking',
-        target_id=booking.id,
-        target_name=booking.booking_number,
-        ip_address=request.remote_addr
-    )
-    
-    flash(f'تم تسجيل خروج الحجز {booking.booking_number} بنجاح', 'success')
+    from app.services.booking_service import BookingService
+    success, msg = BookingService.check_out_booking(current_user, booking_id, request.remote_addr)
+
+    if success:
+        flash(msg, 'success')
+    else:
+        flash(msg, 'danger') # Could remain warning based on msg logic, but usually danger for failures
+        
     return redirect(url_for('bookings.view_booking', booking_id=booking_id))
-
-
-@bookings_bp.route('/complete/<int:booking_id>', methods=['POST'])
-@login_required
-def complete_booking(booking_id):
-    """إتمام الحجز"""
-    booking = Booking.query.get_or_404(booking_id)
-    
-    if booking.status == 'checked_out':
-        booking.complete()
-        db.session.commit()
-        flash(f'تم إتمام الحجز {booking.booking_number} بنجاح', 'success')
-    
-    return redirect(url_for('bookings.view_booking', booking_id=booking_id))
-
 
 @bookings_bp.route('/cancel/<int:booking_id>', methods=['POST'])
 @login_required
 def cancel_booking(booking_id):
-    """إلغاء حجز"""
-    # التحقق من الصلاحيات
+    """إلغاء الحجز"""
     if not current_user.can_manage_bookings():
         return redirect(url_for('auth.unauthorized'))
     
-    booking = Booking.query.get_or_404(booking_id)
     reason = request.form.get('reason', '').strip()
+    from app.services.booking_service import BookingService
+    success, msg = BookingService.cancel_booking(current_user, booking_id, reason, request.remote_addr)
     
-    if booking.status in ['cancelled', 'completed']:
-        flash('لا يمكن إلغاء هذا الحجز', 'danger')
-        return redirect(url_for('bookings.view_booking', booking_id=booking_id))
-    
-    # إلغاء الحجز
-    booking.cancel(reason=reason)
-    db.session.commit()
-    
-    # تسجيل في سجل التدقيق
-    AuditLog.log_action(
-        user=current_user,
-        action='cancel',
-        action_type='booking',
-        description=f'إلغاء الحجز {booking.booking_number}',
-        target_type='Booking',
-        target_id=booking.id,
-        target_name=booking.booking_number,
-        ip_address=request.remote_addr
-    )
-    
-    flash(f'تم إلغاء الحجز {booking.booking_number} بنجاح', 'success')
+    if success:
+        flash(msg, 'success')
+    else:
+        flash(msg, 'danger')
+
     return redirect(url_for('bookings.view_booking', booking_id=booking_id))
 
 

@@ -16,6 +16,8 @@ import shutil
 from datetime import datetime, timedelta
 import requests
 from werkzeug.utils import secure_filename
+from app.services.backup_service import BackupService
+
 
 
 @system_settings_bp.route('/')
@@ -252,7 +254,7 @@ def backup_settings():
     backup_files = []
     if os.path.exists(backup_dir):
         for file in os.listdir(backup_dir):
-            if file.endswith('.db'):
+            if file.endswith('.db') or file.endswith('.sql'):
                 file_path = os.path.join(backup_dir, file)
                 stat = os.stat(file_path)
                 backup_files.append({
@@ -277,6 +279,7 @@ def backup_settings():
                          last_backup=last_backup)
 
 
+
 @system_settings_bp.route('/backup/create', methods=['POST'])
 @login_required
 def create_backup():
@@ -286,75 +289,63 @@ def create_backup():
         return redirect(url_for('dashboard.index'))
 
     try:
-        # إنشاء مجلد النسخ الاحتياطية إذا لم يكن موجوداً
-        backup_dir = os.path.join(current_app.root_path, '..', 'backups')
-        os.makedirs(backup_dir, exist_ok=True)
+        success, result = BackupService.create_database_backup()
+        
+        if success:
+            backup_file = result
+            # التحقق من تفعيل النسخ السحابي
+            cloud_backup_enabled = SystemSetting.get_setting('cloud_backup_enabled', False)
+            if cloud_backup_enabled:
+                try:
+                    upload_to_cloud(backup_file, os.path.basename(backup_file))
+                    SystemNotification.create_notification(
+                        title='نسخ احتياطي سحابي ناجح',
+                        message=f'تم رفع النسخة الاحتياطية {os.path.basename(backup_file)} إلى السحابة',
+                        notification_type='success',
+                        category='backup',
+                        target_role='admin',
+                        expires_at=datetime.utcnow() + timedelta(hours=24)
+                    )
+                except Exception as cloud_error:
+                    SystemNotification.create_notification(
+                        title='فشل في النسخ السحابي',
+                        message=f'فشل رفع النسخة الاحتياطية إلى السحابة: {str(cloud_error)}',
+                        notification_type='warning',
+                        category='backup',
+                        target_role='admin',
+                        expires_at=datetime.utcnow() + timedelta(hours=1)
+                    )
 
-        # اسم الملف مع التاريخ والوقت
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        backup_file = f'{backup_dir}/backup_{timestamp}.db'
+            # تسجيل في سجل التدقيق
+            AuditLog.log_action(
+                user=current_user,
+                action='create',
+                action_type='backup',
+                description=f'إنشاء نسخة احتياطية: {os.path.basename(backup_file)}',
+                target_type='Backup',
+                target_name=os.path.basename(backup_file),
+                ip_address=request.remote_addr
+            )
 
-        # نسخ قاعدة البيانات (افتراضياً SQLite)
-        db_path = current_app.config.get('SQLALCHEMY_DATABASE_URI', 'instance/app.db')
-        if 'sqlite' in db_path:
-            db_file = db_path.replace('sqlite:///', '')
-            if os.path.exists(db_file):
-                shutil.copy2(db_file, backup_file)
+            # إشعار للمديرين
+            SystemNotification.create_notification(
+                title='نسخ احتياطي ناجح',
+                message=f'تم إنشاء نسخة احتياطية جديدة: {os.path.basename(backup_file)}',
+                notification_type='success',
+                category='backup',
+                target_role='admin',
+                expires_at=datetime.utcnow() + timedelta(hours=24)
+            )
 
-                # التحقق من تفعيل النسخ السحابي
-                cloud_backup_enabled = SystemSetting.get_setting('cloud_backup_enabled', False)
-                if cloud_backup_enabled:
-                    try:
-                        upload_to_cloud(backup_file, f'backup_{timestamp}.db')
-                        SystemNotification.create_notification(
-                            title='نسخ احتياطي سحابي ناجح',
-                            message=f'تم رفع النسخة الاحتياطية {os.path.basename(backup_file)} إلى السحابة',
-                            notification_type='success',
-                            category='backup',
-                            target_role='admin',
-                            expires_at=datetime.utcnow() + timedelta(hours=24)
-                        )
-                    except Exception as cloud_error:
-                        SystemNotification.create_notification(
-                            title='فشل في النسخ السحابي',
-                            message=f'فشل رفع النسخة الاحتياطية إلى السحابة: {str(cloud_error)}',
-                            notification_type='warning',
-                            category='backup',
-                            target_role='admin',
-                            expires_at=datetime.utcnow() + timedelta(hours=1)
-                        )
-
-                # تسجيل في سجل التدقيق
-                AuditLog.log_action(
-                    user=current_user,
-                    action='create',
-                    action_type='backup',
-                    description=f'إنشاء نسخة احتياطية: {os.path.basename(backup_file)}',
-                    target_type='Backup',
-                    target_name=os.path.basename(backup_file),
-                    ip_address=request.remote_addr
-                )
-
-                # إشعار للمديرين
-                SystemNotification.create_notification(
-                    title='نسخ احتياطي ناجح',
-                    message=f'تم إنشاء نسخة احتياطية جديدة: {os.path.basename(backup_file)}',
-                    notification_type='success',
-                    category='backup',
-                    target_role='admin',
-                    expires_at=datetime.utcnow() + timedelta(hours=24)
-                )
-
-                flash(f'تم إنشاء النسخة الاحتياطية بنجاح: {os.path.basename(backup_file)}', 'success')
-            else:
-                flash('لم يتم العثور على ملف قاعدة البيانات', 'warning')
+            flash(f'تم إنشاء النسخة الاحتياطية بنجاح: {os.path.basename(backup_file)}', 'success')
         else:
-            flash('نوع قاعدة البيانات غير مدعوم للنسخ الاحتياطي التلقائي', 'warning')
+            flash(f'فشل إنشاء النسخة الاحتياطية: {result}', 'danger')
 
     except Exception as e:
-        flash(f'حدث خطأ أثناء إنشاء النسخة الاحتياطية: {str(e)}', 'danger')
+        flash(f'حدث خطأ غير متوقع أثناء إنشاء النسخة الاحتياطية: {str(e)}', 'danger')
 
     return redirect(url_for('system_settings.backup_settings'))
+
 
 
 @system_settings_bp.route('/maintenance/toggle', methods=['POST'])

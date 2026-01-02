@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block standalone_content %}
+<style>
+    body {
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+    }
+
+    .login-container {
+        width: 100%;
+        max-width: 450px;
+        padding: 20px;
+    }
+
+    .login-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        text-align: center;
+    }
+
+    .login-header {
+        margin-bottom: 35px;
+    }
+
+    .login-header i {
+        font-size: 4rem;
+        color: var(--accent-color);
+        margin-bottom: 15px;
+    }
+
+    .login-header h2 {
+        color: var(--primary-color);
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .login-header p {
+        color: #777;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        border: 2px solid #e1e1e1;
+        padding: 12px 15px;
+        font-size: 1.5rem;
+        text-align: center;
+        letter-spacing: 5px;
+    }
+
+    .form-control:focus {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 0.2rem rgba(197, 160, 89, 0.15);
+    }
+
+    .btn-login {
+        width: 100%;
+        background: var(--accent-color);
+        border: none;
+        padding: 14px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        border-radius: 10px;
+        color: white;
+        margin-top: 20px;
+        transition: all 0.3s;
+    }
+
+    .btn-login:hover {
+        background: #a88849;
+        transform: translateY(-2px);
+    }
+</style>
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <i class="bi bi-shield-lock"></i>
+            <h2>المصادقة الثنائية</h2>
+            <p>أدخل الرمز الظاهر في تطبيق المصادقة</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="form-group">
+                <input type="text" class="form-control" name="token" placeholder="000 000" maxlength="6" autocomplete="off" required autofocus>
+            </div>
+
+            <button type="submit" class="btn btn-login">
+                <i class="bi bi-check-circle"></i> تحقق
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

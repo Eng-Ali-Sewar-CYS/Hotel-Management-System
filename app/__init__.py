@@ -8,10 +8,34 @@ from flask_login import LoginManager
 from flask_migrate import Migrate
 import os
 
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from flask_jwt_extended import JWTManager
+from prometheus_flask_exporter import PrometheusMetrics
+import logging
+from logging.handlers import RotatingFileHandler
+
+def setup_logging(app):
+    if not os.path.exists('logs'):
+        os.mkdir('logs')
+        
+    file_handler = RotatingFileHandler('logs/hotel_app.log', maxBytes=10240, backupCount=10)
+    file_handler.setFormatter(logging.Formatter(
+        '%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]'
+    ))
+    file_handler.setLevel(logging.INFO)
+    app.logger.addHandler(file_handler)
+    app.logger.setLevel(logging.INFO)
+    app.logger.info('Hotel Management System Startup')
+
 # Initialize extensions
 db = SQLAlchemy()
 login_manager = LoginManager()
 migrate = Migrate()
+limiter = Limiter(key_func=get_remote_address)
+jwt = JWTManager()
+metrics = None # Initialized in create_app to avoid context issues if needed, or global
+
 
 
 def create_app(config_name='development'):
@@ -30,10 +54,27 @@ def create_app(config_name='development'):
     os.makedirs(app.config.get('BACKUP_FOLDER', 'backups'), exist_ok=True)
     os.makedirs(os.path.join(app.root_path, '..', 'instance'), exist_ok=True)
     
+    setup_logging(app)
+    
+    
     # Initialize extensions with app
     db.init_app(app)
     login_manager.init_app(app)
     migrate.init_app(app, db)
+    limiter.init_app(app)
+    jwt.init_app(app)
+    
+    global metrics
+    metrics = PrometheusMetrics(app)
+    
+    # Initialize Business Metrics
+    from app.services.monitoring_service import MonitoringService
+    MonitoringService.register_custom_metrics(app, metrics)
+    
+    # Configure Limiter Storage (Redis if available)
+    if app.config.get('REDIS_URL'):
+        limiter.storage_uri = app.config['REDIS_URL']
+
     
     # Configure login manager
     login_manager.login_view = 'auth.login'
@@ -98,13 +139,17 @@ def register_blueprints(app):
     app.register_blueprint(surveillance_bp, url_prefix='/surveillance')
     app.register_blueprint(system_settings_bp, url_prefix='/settings')
     app.register_blueprint(smart_entry_bp, url_prefix='/smart-entry')
+    from app.blueprints.monitoring import monitoring_bp
+    app.register_blueprint(monitoring_bp)
 
     # Initialize default system settings
     with app.app_context():
         try:
+            from app.models.system_setting import SystemSetting
             SystemSetting.initialize_default_settings()
         except Exception as e:
             print(f"Warning: Could not initialize default settings: {e}")
+
 
 
 def register_error_handlers(app):

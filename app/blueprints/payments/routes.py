@@ -40,20 +40,14 @@ def list_payments():
 def add_payment(booking_id):
     """إضافة دفعة لحجز (مع التكامل البنكي)"""
     from app.blueprints.payments.forms import PaymentForm
-    from app.utils.bank_engine import BankEngine
-    from app.models.pending_payment import PendingPayment
-    from app.utils.email_sender import send_otp_email
-    import random
-    import hashlib
-    import time
-
+    from app.services.payment_service import PaymentService
+    
     if not current_user.can_manage_payments():
         return redirect(url_for('auth.unauthorized'))
     
     booking = Booking.query.get_or_404(booking_id)
     form = PaymentForm()
     
-    # تعبئة القيم الافتراضية
     if request.method == 'GET':
         form.amount.data = booking.amount_due
     
@@ -61,83 +55,36 @@ def add_payment(booking_id):
         amount = form.amount.data
         payment_method = form.payment_method.data
         
-        # التحقق المنطقي (Logical Validation)
         if amount <= 0:
             flash('المبلغ يجب أن يكون أكبر من صفر', 'danger')
             return render_template('payments/add.html', form=form, booking=booking)
-            
-        if amount > booking.amount_due:
-             flash(f'تنبيه: المبلغ المدفوع ({amount}) أكبر من المستحق ({booking.amount_due})', 'warning')
 
-        # 1. معالجة الدفع بالبطاقة (تكامل بنكي)
+        # 1. معالجة الدفع بالبطاقة (تكامل بنكي عبر الخدمة)
         if payment_method == 'card':
-            card_number = form.card_number.data # سنفترض أن الحقل يحتوي الرقم كاملاً في هذا السيناريو أو يتم تعديله ليقبل الرقم كاملاً
-            # ملاحظة: سنستخدم card_number مؤقتاً كرقم الحساب الكامل للمحاكاة
-            
-            # أ. التحقق من البنك
-            is_valid, msg, bank_email = BankEngine.verify_account_and_balance(card_number, amount)
-            
-            if not is_valid:
-                flash(f'فشلت العملية البنكية: {msg}', 'danger')
-                return render_template('payments/add.html', form=form, booking=booking)
-            
-            # ب. إنشاء معاملة معلقة (Pending)
-            otp = str(random.randint(100000, 999999))
-            otp_hash = hashlib.sha256(otp.encode()).hexdigest()
-            expires_at = int(time.time()) + 300 # 5 minutes
-            
-            pending_txn = PendingPayment(
-                booking_id=booking.id,
-                amount=amount,
-                account_number=card_number, # في الواقع يجب تشفيره
-                payment_method='card',
-                otp_hash=otp_hash,
-                otp_expires_at=expires_at,
-                email=bank_email
-            )
-            
-            db.session.add(pending_txn)
-            db.session.commit()
-            
-            # ج. إرسال OTP
-            if send_otp_email(bank_email, otp):
-                flash('تم قبول البطاقة. يرجى إدخال رمز التحقق المرسل لبريد العميل لإتمام الخصم.', 'success')
-                return redirect(url_for('payments.verify_payment_otp', pending_id=pending_txn.id))
+            pending, msg, status = PaymentService.initiate_card_payment(current_user, booking.id, amount, form.card_number.data)
+            if status == "success":
+                flash(msg, 'success')
+                return redirect(url_for('payments.verify_payment_otp', pending_id=pending.id))
             else:
-                db.session.delete(pending_txn)
-                db.session.commit()
-                flash('تعذر إرسال رمز التحقق. العملية ألغيت.', 'danger')
+                flash(msg, 'danger')
                 return render_template('payments/add.html', form=form, booking=booking)
 
-        # 2. معالجة الدفع النقدي/تحويل (فوري)
-        payment = Payment(
-            booking_id=booking.id,
-            amount=amount,
-            payment_method=payment_method,
-            payment_date=datetime.utcnow(),
-            status='completed',
-            notes=form.notes.data,
-            processed_by_id=current_user.id # Changed from created_by_id to processed_by_id
+        # 2. معالجة الدفع النقدي/تحويل
+        PaymentService.process_cash_payment(
+            user=current_user, 
+            booking_id=booking.id, 
+            amount=amount, 
+            method=payment_method, 
+            notes=form.notes.data, 
+            reference=form.transaction_reference.data,
+            ip_address=request.remote_addr
         )
-        
-        if payment_method == 'transfer':
-            payment.payment_reference = form.transaction_reference.data # Changed from payment_reference to transaction_reference
-        elif payment_method == 'card':
-             # Fallback if logic changes (shouldn't reach here)
-             payment.card_last_four = form.card_number.data[-4:] # Changed from card_last_four to card_number
-        
-        db.session.add(payment)
-        booking.add_payment(amount)
-        db.session.commit()
-        
-        AuditLog.log_action(current_user, 'create', 'payment', f'إضافة دفعة: {amount} ({payment_method})', 'Payment', payment.id, ip_address=request.remote_addr) # Added ip_address
-        
-        # إرسال فاتورة للعميل إذا كان لديه بريد إلكتروني
-        if booking.customer.email:
-            send_payment_receipt(booking.customer.email, payment)
             
         flash('تم إضافة الدفع بنجاح', 'success')
         return redirect(url_for('bookings.view_booking', booking_id=booking.id))
+
+    return render_template('payments/add.html', form=form, booking=booking)
+
 
     return render_template('payments/add.html', form=form, booking=booking)
 
@@ -146,68 +93,30 @@ def add_payment(booking_id):
 @login_required
 def verify_payment_otp(pending_id):
     """التحقق من OTP للدفع وإتمام الخصم"""
+    from app.services.payment_service import PaymentService
     from app.models.pending_payment import PendingPayment
-    from app.utils.bank_engine import BankEngine
-    import hashlib
-    import time
     
     pending_txn = PendingPayment.query.get_or_404(pending_id)
     
     if request.method == 'POST':
         otp_input = request.form.get('otp_code', '').strip()
+        success, msg = PaymentService.verify_and_complete_payment(current_user, pending_id, otp_input, request.remote_addr)
         
-        # 1. Check Expiry
-        if int(time.time()) > pending_txn.otp_expires_at:
-            db.session.delete(pending_txn)
-            db.session.commit()
-            flash('انتهت صلاحية الرمز. العملية ألغيت.', 'danger')
+        if success:
+            flash(msg, 'success')
             return redirect(url_for('bookings.view_booking', booking_id=pending_txn.booking_id))
-            
-        # 2. Check Hash
-        if hashlib.sha256(otp_input.encode()).hexdigest() == pending_txn.otp_hash:
-            # 3. Execute Deduction (Real transaction)
-            if BankEngine.process_transaction(pending_txn.account_number, pending_txn.amount):
-                # Success Logic
-                payment = Payment(
-                    booking_id=pending_txn.booking_id,
-                    amount=pending_txn.amount,
-                    payment_method='card',
-                    payment_date=datetime.utcnow(),
-                    status='completed',
-                    card_last_four=pending_txn.account_number[-4:], # Store only last 4
-                    notes="تم الدفع عبر البطاقة إلكترونياً",
-                    processed_by_id=current_user.id
-                )
-                
-                db.session.add(payment)
-                
-                # Update booking
-                booking = Booking.query.get(pending_txn.booking_id)
-                booking.add_payment(pending_txn.amount)
-                
-                # Delete pending
-                db.session.delete(pending_txn)
-                db.session.commit()
-                
-                AuditLog.log_action(current_user, 'create', 'payment', f'دفع إلكتروني ناجح: {pending_txn.amount}', 'Payment', payment.id, ip_address=request.remote_addr)
-                
-                # إرسال فاتورة للعميل (نستخدم بريد الحساب البنكي أو بريد العميل في الفندق)
-                customer_email = booking.customer.email or pending_txn.email
-                if customer_email:
-                    send_payment_receipt(customer_email, payment)
-
-                flash('✅ تم خصم المبلغ بنجاح وتسجيل الدفع.', 'success')
-                return redirect(url_for('bookings.view_booking', booking_id=booking.id))
-            else:
-                 flash('⚠️ فشل الخصم من البنك! يرجى المحاولة مرة أخرى أو مراجعة البنك.', 'danger')
         else:
-            flash('رمز التحقق خاطئ', 'danger')
+            flash(msg, 'danger')
+            # If txn was deleted due to expiry, redirect back
+            if "انتهت صلاحية" in msg:
+                return redirect(url_for('bookings.view_booking', booking_id=pending_txn.booking_id))
 
     # Mask email for display
     email = pending_txn.email
     masked = email[0:2] + "***" + email[email.find('@'):]
     
     return render_template('payments/verify_otp.html', pending_id=pending_id, amount=pending_txn.amount, email_masked=masked)
+
 
 
 @payments_bp.route('/cancel-otp/<int:pending_id>')
@@ -287,7 +196,7 @@ def invoice(payment_id):
 @login_required
 def refund_payment(payment_id):
     """استرداد دفعة"""
-    # التحقق من الصلاحيات (المدير فقط)
+    from app.services.payment_service import PaymentService
     if not current_user.is_admin():
         return redirect(url_for('auth.unauthorized'))
     
@@ -301,40 +210,17 @@ def refund_payment(payment_id):
         refund_amount = float(request.form.get('refund_amount', 0))
         refund_reason = request.form.get('refund_reason', '').strip()
         
-        # التحقق من المبلغ
-        if refund_amount <= 0 or refund_amount > payment.amount:
-            flash('مبلغ الاسترداد غير صحيح', 'danger')
+        success, msg = PaymentService.refund_payment(current_user, payment_id, refund_amount, refund_reason, request.remote_addr)
+        
+        if success:
+            flash(msg, 'success')
+            return redirect(url_for('payments.view_payment', payment_id=payment_id))
+        else:
+            flash(msg, 'danger')
             return render_template('payments/refund.html', payment=payment)
-        
-        # معالجة الاسترداد
-        payment.process_refund(refund_amount, refund_reason, user_id=current_user.id)
-        
-        # تحديث حالة دفع الحجز
-        booking = payment.booking
-        booking.amount_paid -= refund_amount
-        booking.amount_due += refund_amount
-        
-        if booking.amount_due > 0:
-            booking.payment_status = 'partial' if booking.amount_paid > 0 else 'pending'
-        
-        db.session.commit()
-        
-        # تسجيل في سجل التدقيق
-        AuditLog.log_action(
-            user=current_user,
-            action='refund',
-            action_type='payment',
-            description=f'استرداد دفعة {payment.invoice_number} بمبلغ {refund_amount}',
-            target_type='Payment',
-            target_id=payment.id,
-            target_name=payment.invoice_number,
-            ip_address=request.remote_addr
-        )
-        
-        flash(f'تم استرداد {refund_amount:.2f} ريال بنجاح', 'success')
-        return redirect(url_for('payments.view_payment', payment_id=payment_id))
 
     return render_template('payments/refund.html', payment=payment)
+
 
 
 @payments_bp.route('/export')

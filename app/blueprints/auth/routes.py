@@ -7,14 +7,16 @@ from flask_login import login_user, logout_user, login_required, current_user
 from app.blueprints.auth import auth_bp
 from app.models.user import User
 from app.models.audit_log import AuditLog
-from app import db
+from app import db, limiter
 from datetime import datetime
 
 
+
 @auth_bp.route('/login', methods=['GET', 'POST'])
+@limiter.limit("5 per minute")
 def login():
+
     """صفحة تسجيل الدخول"""
-    # إذا كان المستخدم مسجل دخول، توجيهه للوحة التحكم
     if current_user.is_authenticated:
         return redirect(url_for('dashboard.index'))
     
@@ -27,58 +29,79 @@ def login():
             flash('الرجاء إدخال اسم المستخدم وكلمة المرور', 'danger')
             return render_template('auth/login.html')
         
-        # البحث عن المستخدم
-        user = User.query.filter_by(username=username).first()
+        from app.services.auth_service import AuthService
+        from flask import session
         
-        # التحقق من كلمة المرور
-        if user and user.check_password(password):
-            # التحقق من أن الحساب نشط
-            if not user.is_active:
-                flash('حسابك غير نشط. الرجاء التواصل مع الإدارة', 'warning')
-                AuditLog.log_login(None, ip_address=request.remote_addr, success=False)
-                return render_template('auth/login.html')
-            
-            # التحقق من القفل المؤقت
-            if user.locked_until and user.locked_until > datetime.utcnow():
-                flash('حسابك مقفل مؤقتاً. حاول لاحقاً', 'danger')
-                return render_template('auth/login.html')
-            
-            # تسجيل الدخول
+        user, message, status = AuthService.authenticate_user(username, password, request.remote_addr)
+        
+        if status == "MFA_REQUIRED":
+            session['pre_2fa_user_id'] = user.id
+            session['remember_me'] = remember
+            return redirect(url_for('auth.verify_2fa'))
+        
+        if status == "SUCCESS":
             login_user(user, remember=remember)
-            
-            # تحديث معلومات آخر تسجيل دخول
-            user.last_login = datetime.utcnow()
-            user.last_login_ip = request.remote_addr
-            user.failed_login_attempts = 0
-            user.locked_until = None
-            db.session.commit()
-            
-            # تسجيل في سجل التدقيق
-            AuditLog.log_login(user, ip_address=request.remote_addr, success=True)
-            
             flash(f'مرحباً {user.full_name}!', 'success')
-            
-            # التوجيه للصفحة المطلوبة أو لوحة التحكم
             next_page = request.args.get('next')
-            if next_page:
-                return redirect(next_page)
-            return redirect(url_for('dashboard.index'))
-        
-        else:
-            # تسجيل محاولة فاشلة
-            if user:
-                user.failed_login_attempts += 1
-                # قفل الحساب بعد 5 محاولات فاشلة
-                if user.failed_login_attempts >= 5:
-                    from datetime import timedelta
-                    user.locked_until = datetime.utcnow() + timedelta(minutes=30)
-                    flash('تم قفل حسابك مؤقتاً لمدة 30 دقيقة بسبب محاولات تسجيل دخول فاشلة', 'danger')
-                db.session.commit()
+            return redirect(next_page or url_for('dashboard.index'))
             
-            flash('اسم المستخدم أو كلمة المرور غير صحيحة', 'danger')
-            AuditLog.log_login(None, ip_address=request.remote_addr, success=False)
+        # Error case
+        flash(message, 'danger')
     
     return render_template('auth/login.html')
+
+@auth_bp.route('/verify-2fa', methods=['GET', 'POST'])
+def verify_2fa():
+    """التحقق من المصادقة الثنائية"""
+    from flask import session
+    if 'pre_2fa_user_id' not in session:
+        return redirect(url_for('auth.login'))
+        
+    if request.method == 'POST':
+        token = request.form.get('token')
+        from app.services.auth_service import AuthService
+        
+        user = AuthService.verify_mfa(session['pre_2fa_user_id'], token, request.remote_addr)
+        if user:
+            remember = session.get('remember_me', False)
+            login_user(user, remember=remember)
+            session.pop('pre_2fa_user_id', None)
+            session.pop('remember_me', None)
+            flash('تم تسجيل الدخول بنجاح', 'success')
+            return redirect(url_for('dashboard.index'))
+        
+        flash('رمز التحقق غير صحيح', 'danger')
+        
+    return render_template('auth/verify_2fa.html')
+
+@auth_bp.route('/setup-2fa', methods=['GET', 'POST'])
+@login_required
+def setup_2fa():
+    """إعداد المصادقة الثنائية"""
+    from app.services.auth_service import AuthService
+    
+    if request.method == 'POST':
+        # Confirming setup with a code
+        action = request.form.get('action')
+        if action == 'verify':
+            token = request.form.get('token')
+            if AuthService.confirm_mfa_enable(current_user, token):
+                flash('تم تفعيل المصادقة الثنائية بنجاح', 'success')
+                return redirect(url_for('dashboard.index')) # Or profile
+            else:
+                flash('رمز التحقق غير صحيح', 'danger')
+    
+    # Generate secret for setup
+    if not current_user.two_factor_secret:
+        AuthService.enable_mfa(current_user)
+        
+    # Create provisioning URI for QR Code (Frontend should use a library to render this or we use an API)
+    import pyotp
+    totp = pyotp.TOTP(current_user.two_factor_secret)
+    provisioning_uri = totp.provisioning_uri(name=current_user.email, issuer_name='Hotel System')
+    
+    return render_template('auth/setup_2fa.html', secret=current_user.two_factor_secret, provisioning_uri=provisioning_uri)
+
 
 
 @auth_bp.route('/logout')
