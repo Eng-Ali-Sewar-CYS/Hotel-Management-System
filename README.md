@@ -9,7 +9,7 @@
 
 نظام إدارة فنادق شامل ومتكامل مبني بتقنية Flask مع دعم كامل للغة العربية وميزات أمان متقدمة.
 
-**[📖 التوثيق الشامل](reports%20and%20documentations/COMPREHENSIVE_HOTEL_SYSTEM_DOCUMENTATION.md)** | **[🚀 البدء السريع](#-البدء-السريع)** | **[📚 المساهمة](CONTRIBUTING.md)**
+**[📖 التوثيق الشامل](reports_and_documentations/COMPREHENSIVE_HOTEL_SYSTEM_DOCUMENTATION.md)** | **[🚀 البدء السريع](#-البدء-السريع)** | **[📚 المساهمة](CONTRIBUTING.md)**
 
 ## ✨ نظرة عامة
 
