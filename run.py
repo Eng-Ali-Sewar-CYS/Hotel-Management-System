@@ -40,31 +40,31 @@ def init_db():
 
 
 @app.cli.command()
-def create_admin():
-    """إنشاء حساب مدير النظام"""
-    from werkzeug.security import generate_password_hash
-    
-    admin = User.query.filter_by(role='admin').first()
-    if admin:
-        print("⚠️  يوجد حساب مدير بالفعل!")
-        return
-    
-    admin = User(
-        username='admin',
-        email='admin@hotel.com',
-        full_name='مدير النظام',
-        role='admin',
-        is_active=True
-    )
-    admin.set_password('admin123')  # تغيير كلمة المرور في الإنتاج
-    
-    db.session.add(admin)
-    db.session.commit()
-    
-    print("✅ تم إنشاء حساب المدير بنجاح!")
-    print("📧 البريد الإلكتروني: admin@hotel.com")
-    print("🔑 كلمة المرور: admin123")
-    print("⚠️  الرجاء تغيير كلمة المرور بعد تسجيل الدخول!")
+# def create_admin():
+#     """إنشاء حساب مدير النظام"""
+#     from werkzeug.security import generate_password_hash
+#
+#     admin = User.query.filter_by(role='admin').first()
+#     if admin:
+#         print("⚠️  يوجد حساب مدير بالفعل!")
+#         return
+#
+#     admin = User(
+#         username='admin',
+#         email='admin@hotel.com',
+#         full_name='مدير النظام',
+#         role='admin',
+#         is_active=True
+#     )
+#     admin.set_password('admin123')  # تغيير كلمة المرور في الإنتاج
+#
+#     db.session.add(admin)
+#     db.session.commit()
+#
+#     print("✅ تم إنشاء حساب المدير بنجاح!")
+#     print("📧 البريد الإلكتروني: admin@hotel.com")
+#     print("🔑 كلمة المرور: admin123")
+#     print("⚠️  الرجاء تغيير كلمة المرور بعد تسجيل الدخول!")
 
 
 @app.cli.command()
