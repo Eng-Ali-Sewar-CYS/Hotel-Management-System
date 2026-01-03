@@ -14,6 +14,8 @@ from app.models.surveillance_event import SurveillanceEvent
 from app.models.access_code import AccessCode
 from app.models.system_setting import SystemSetting
 from app.models.system_notification import SystemNotification
+from app.models.service_request import ServiceRequest
+from app.models.service_item import ServiceItem
 
 __all__ = [
     'User',
@@ -26,6 +28,8 @@ __all__ = [
     'SurveillanceEvent',
     'AccessCode',
     'SystemSetting',
-    'SystemNotification'
+    'SystemNotification',
+    'ServiceRequest',
+    'ServiceItem'
 ]
 

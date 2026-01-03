@@ -59,6 +59,10 @@ def add_payment(booking_id):
             flash('المبلغ يجب أن يكون أكبر من صفر', 'danger')
             return render_template('payments/add.html', form=form, booking=booking)
 
+        if amount > (booking.amount_due + 0.01): # السماح بفرق بسيط للتقريب
+            flash(f'لا يمكنك دفع مبلغ ({amount}) أكبر من المستحق ({booking.amount_due:.2f})', 'danger')
+            return render_template('payments/add.html', form=form, booking=booking)
+
         # 1. معالجة الدفع بالبطاقة (تكامل بنكي عبر الخدمة)
         if payment_method == 'card':
             pending, msg, status = PaymentService.initiate_card_payment(current_user, booking.id, amount, form.card_number.data)

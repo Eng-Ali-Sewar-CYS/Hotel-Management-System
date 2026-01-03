@@ -8,6 +8,7 @@ from app.models.room import Room
 from app.models.booking import Booking
 from app.models.customer import Customer
 from app.models.payment import Payment
+from app.models.service_request import ServiceRequest
 from datetime import datetime, timedelta
 from sqlalchemy import func
 from app import db
@@ -72,11 +73,17 @@ def index():
     else:
         stats['occupancy_rate'] = 0
     
+    # طلبات الخدمات الأخيرة
+    recent_service_requests = ServiceRequest.query.order_by(
+        ServiceRequest.order_time.desc()
+    ).limit(5).all()
+    
     return render_template(
         'dashboard/index.html',
         stats=stats,
         upcoming_bookings=upcoming_bookings,
-        current_bookings=current_bookings
+        current_bookings=current_bookings,
+        recent_service_requests=recent_service_requests
     )
 
 

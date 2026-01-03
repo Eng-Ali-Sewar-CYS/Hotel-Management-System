@@ -1,53 +1,27 @@
 """
-JWT Authentication Helper - مساعد التحقق برمز الـ JWT
-Handles token generation and verification for mobile app clients.
+API Authentication Helper - مساعد التحقق برمز الـ JWT
+Uses Flask-JWT-Extended for mobile app security.
 """
-import jwt
-from datetime import datetime, timedelta
-from flask import current_app, request, jsonify
-from functools import wraps
+from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from app.models.customer import Customer
+from functools import wraps
+from flask import jsonify
 
 def generate_token(customer_id):
     """Generates a JWT token for a specific customer"""
-    try:
-        payload = {
-            'exp': datetime.utcnow() + timedelta(days=30),  # Long lived for mobile apps
-            'iat': datetime.utcnow(),
-            'sub': customer_id
-        }
-        return jwt.encode(
-            payload,
-            current_app.config.get('SECRET_KEY'),
-            algorithm='HS256'
-        )
-    except Exception as e:
-        return str(e)
+    # Identify as customer by prefixing ID or using an identity object
+    return create_access_token(identity=str(customer_id))
 
-def token_required(f):
-    """Decorator to protect API routes with JWT token"""
+# decorator to ensure the identity is a valid customer
+def customer_jwt_required(f):
     @wraps(f)
+    @jwt_required()
     def decorated(*args, **kwargs):
-        token = None
-        # Check Authorization header: "Bearer <token>"
-        if 'Authorization' in request.headers:
-            auth_header = request.headers['Authorization']
-            if auth_header.startswith('Bearer '):
-                token = auth_header.split(" ")[1]
-
-        if not token:
-            return jsonify({'message': 'مطلوب رمز التحقق (Token is missing)'}), 401
-
-        try:
-            data = jwt.decode(token, current_app.config.get('SECRET_KEY'), algorithms=["HS256"])
-            current_customer = Customer.query.get(data['sub'])
-            if not current_customer:
-                return jsonify({'message': 'عميل غير معروف'}), 401
-        except jwt.ExpiredSignatureError:
-            return jsonify({'message': 'انتهت صلاحية الرمز، يرجى تسجيل الدخول مجدداً'}), 401
-        except jwt.InvalidTokenError:
-            return jsonify({'message': 'رمز غير صالح'}), 401
-
-        return f(current_customer, *args, **kwargs)
-
+        customer_id = get_jwt_identity()
+        customer = Customer.query.get(int(customer_id))
+        if not customer:
+            return jsonify({'message': 'عميل غير معروف (Customer not found)'}), 401
+        if not customer.is_active:
+            return jsonify({'message': 'هذا الحساب معطل حالياً'}), 401
+        return f(customer, *args, **kwargs)
     return decorated

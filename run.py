@@ -121,5 +121,6 @@ def seed_data():
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    # Port 5555 for Playit.gg tunnel compatibility
+    app.run(host='0.0.0.0', port=5555, debug=True)
 

@@ -45,6 +45,42 @@ class YemenValidators:
         if not (10 <= len(id_number) <= 12): # Allowing simplified range 10-12
             raise ValidationError('رقم الهوية غير صحيح. يجب أن يكون بين 10 و 11 رقماً.')
 
+    @staticmethod
+    def verify_id_in_db(id_number):
+        """
+        Verifies if the National ID exists in the simulated MOI database.
+        Returns: (is_valid, message)
+        """
+        import os, csv
+        from flask import current_app
+        
+        id_num = str(id_number).strip()
+        file_path = os.path.join(os.path.dirname(current_app.root_path), 'data', 'moi_database.csv')
+        
+        if not os.path.exists(file_path):
+            return True, "Success (DB not found, skipping validation)" # Fail open for dev
+            
+        try:
+            with open(file_path, 'r', encoding='utf-8-sig') as f:
+                # محاولة اكتشاف الفاصل تلقائياً
+                content = f.read(1024)
+                f.seek(0)
+                delimiter = ';' if ';' in content else ','
+                
+                reader = csv.DictReader(f, delimiter=delimiter)
+                reader.fieldnames = [name.strip() for name in reader.fieldnames]
+
+                for row in reader:
+                    if row.get('national_id', '').strip() == id_num:
+                        if row.get('status', '').strip() == 'blacklisted':
+                            return False, "تنبيه أمني: هذا الرقم مدرج في القائمة السوداء للهويات."
+                        return True, "Valid ID"
+                        
+            return False, "رقم الهوية غير مسجل في قاعدة البيانات الحكومية."
+        except Exception as e:
+            print(f"Error checking MOI DB: {e}")
+            return False, "خطأ في التحقق من الهوية."
+
 class PaymentValidators:
     @staticmethod
     def luhn_check(card_number):

@@ -22,6 +22,12 @@ class PaymentService:
         if not booking:
             return None, "الحجز غير موجود", "error"
 
+        if amount <= 0:
+            return None, "المبلغ يجب أن يكون أكبر من صفر", "error"
+
+        if amount > (booking.amount_due + 0.01):
+            return None, f"لا يمكن دفع مبلغ ({amount}) أكبر من المستحق ({booking.amount_due:.2f})", "error"
+
         # Verify Bank Account
         is_valid, msg, bank_email = BankEngine.verify_account_and_balance(card_number, amount)
         if not is_valid:
@@ -102,11 +108,16 @@ class PaymentService:
     def process_cash_payment(user, booking_id, amount, method, notes, reference=None, ip_address=None):
         """Process Cash or Transfer payment"""
         booking = Booking.query.get(booking_id)
+        if not booking:
+            raise ValueError("الحجز غير موجود")
+
+        if amount <= 0:
+             raise ValueError("المبلغ يجب أن يكون أكبر من صفر")
+
+        if amount > (booking.amount_due + 0.01):
+             raise ValueError(f"لا يمكن دفع مبلغ ({amount}) أكبر من المستحق ({booking.amount_due:.2f})")
         
         payment = Payment(
-            booking_id=booking.id,
-            amount=amount,
-            payment_method=method,
             payment_date=datetime.utcnow(),
             status='completed',
             notes=notes,

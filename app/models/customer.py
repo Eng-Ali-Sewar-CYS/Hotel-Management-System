@@ -63,6 +63,11 @@ class Customer(db.Model):
     # Credentials (for Mobile App/Portal)
     password_hash = db.Column(db.String(256))
     is_active = db.Column(db.Boolean, default=True)
+    
+    # 2FA / OTP Fields
+    email_otp = db.Column(db.String(10))
+    otp_expiry = db.Column(db.DateTime)
+    is_email_verified = db.Column(db.Boolean, default=False)
 
     
     # Relationships

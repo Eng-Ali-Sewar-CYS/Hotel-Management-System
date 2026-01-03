@@ -2516,32 +2516,16 @@ Informational Issues: 5 (documented)
 
 #### Windows:
 ```cmd
-# استنساخ المشروع
-git clone <repository-url>
-cd hotel_with_intigarivty
 
-# تثبيت البيئة
+git clone https://github.com/Eng-sadiq-CYS-su/Hotel-Management-System.git
+cd Hotel-Management-System
+# استنساخ المشروع
+
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-
-# إعداد قاعدة البيانات
-python setup.py
-
-# تشغيل النظام
-python run.py
-```
-
-#### Linux/Mac:
-```bash
-# استنساخ المشروع
-git clone <repository-url>
-cd hotel_with_intigarivty
-
 # تثبيت البيئة
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+
 
 # إعداد قاعدة البيانات
 python setup.py
@@ -2549,6 +2533,7 @@ python setup.py
 # تشغيل النظام
 python run.py
 ```
+
 
 ### 17.2 الوصول للنظام
 
@@ -2640,9 +2625,10 @@ export DATABASE_URL=postgresql://user:password@localhost/hotel_db
 - **المستوى 3:** دعم مطور النظام
 
 #### قنوات التواصل:
-- 📧 **البريد الإلكتروني:** support@hotel-system.com
-- 📱 **الهاتف:** +967-777-123-456
-- 💬 **الدردشة الحية:** متوفرة في النظام
+- 📧 **البريد الإلكتروني:** 24164164@su.edu.ye
+- 📱 **الهاتف:** 
+782764176
+
 
 ---
 
@@ -2651,7 +2637,7 @@ export DATABASE_URL=postgresql://user:password@localhost/hotel_db
 ### 19.1 الميزات المخططة
 
 #### قصيرة الأجل (3-6 أشهر):
-- تطبيق موبايل للعملاء
+
 - بوابات دفع إلكتروني
 - نظام الولاء للعملاء
 
@@ -2661,6 +2647,7 @@ export DATABASE_URL=postgresql://user:password@localhost/hotel_db
 - تقارير ذكية باستخدام AI
 
 #### طويلة الأجل (1-2 سنة):
+
 - نظام إدارة متعدد الفنادق
 - تكامل مع أنظمة الطيران
 - تحليلات متقدمة بالذكاء الاصطناعي
@@ -2715,12 +2702,12 @@ export DATABASE_URL=postgresql://user:password@localhost/hotel_db
 ### 21.1 المطور
 **صادق صالح الموبدي**
 - 📧 **البريد الإلكتروني:** 24164164@su.edu.ye
-- 📱 **الهاتف:** +967-782-764-176
+- 📱 **الهاتف:** +967782764176
 - 🌐 **الموقع:** [GitHub Profile](https://github.com/Eng-sadiq-CYS-su)
 - 💼 **LinkedIn:** [Professional Profile](https://www.linkedin.com/in/sadiq-al-mubdi-3b8389387/)
 
 ### 21.2 معلومات الشركة
-**شركة تقنية المعلومات المتقدمة**
+**Code art*
 - 📍 **العنوان:** صنعاء، اليمن
 - 📧 **البريد:** 24164164@su.edu.ye
 
@@ -2769,7 +2756,7 @@ export DATABASE_URL=postgresql://user:password@localhost/hotel_db
 ---
 
 **📅 تاريخ الإصدار:** يناير 2026  
-**📊 رقم الإصدار:** 1.0.0  
+**📊 رقم الإصدار:** 2.0.0  
 **✅ الحالة:** مكتمل وجاهز للاستخدام  
 **🏆 التقييم:** ممتاز (A+)
 
@@ -2779,4 +2766,6 @@ export DATABASE_URL=postgresql://user:password@localhost/hotel_db
 
 **صادق صالح الموبدي**  
 *مطور ومصمم النظام*  
-*شركة تقنية المعلومات المتقدمة*
+
+
+**Code art**

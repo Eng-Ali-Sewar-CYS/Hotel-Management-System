@@ -190,5 +190,55 @@
         </div>
     </div>
 </div>
-{% endblock %}
 
+<!-- New: Recent Service Requests -->
+<div class="row g-4 mt-2">
+    <div class="col-md-12">
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-bell"></i> طلبات الخدمات الأخيرة (من تطبيق العميل)
+            </div>
+            <div class="card-body">
+                {% if recent_service_requests %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>وقت الطلب</th>
+                                <th>الخدمة</th>
+                                <th>الغرفة</th>
+                                <th>العميل</th>
+                                <th>السعر</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in recent_service_requests %}
+                            <tr>
+                                <td>{{ req.order_time.strftime('%H:%M') }}</td>
+                                <td><strong>{{ req.service_name }}</strong></td>
+                                <td>{{ req.booking.room.room_number }}</td>
+                                <td>{{ req.booking.customer.full_name }}</td>
+                                <td>{{ req.price }} ريال</td>
+                                <td>
+                                    {% if req.status == 'pending' %}
+                                    <span class="badge bg-warning text-dark">قيد الانتظار</span>
+                                    {% elif req.status == 'preparing' %}
+                                    <span class="badge bg-info">جاري التحضير</span>
+                                    {% elif req.status == 'delivered' %}
+                                    <span class="badge bg-success">تم التوصيل</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">لا توجد طلبات خدمة حالياً</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

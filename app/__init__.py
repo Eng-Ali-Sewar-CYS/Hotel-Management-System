@@ -141,6 +141,9 @@ def register_blueprints(app):
     app.register_blueprint(smart_entry_bp, url_prefix='/smart-entry')
     from app.blueprints.monitoring import monitoring_bp
     app.register_blueprint(monitoring_bp)
+    
+    from app.blueprints.api import api_bp
+    app.register_blueprint(api_bp, url_prefix='/api/v1')
 
     # Initialize default system settings
     with app.app_context():
