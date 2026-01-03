@@ -82,9 +82,9 @@
 ### ⚡ التثبيت
 
 ```bash
-# استنساخ المشروع
 git clone https://github.com/Eng-sadiq-CYS-su/Hotel-Management-System.git
 cd Hotel-Management-System
+# استنساخ المشروع
 
 # إنشاء البيئة الافتراضية
 python -m venv venv
