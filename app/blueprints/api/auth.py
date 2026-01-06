@@ -20,8 +20,10 @@ def customer_jwt_required(f):
         customer_id = get_jwt_identity()
         customer = Customer.query.get(int(customer_id))
         if not customer:
+            print(f"⚠️ JWT Auth Failed: Customer {customer_id} not found")
             return jsonify({'message': 'عميل غير معروف (Customer not found)'}), 401
         if not customer.is_active:
+            print(f"⚠️ JWT Auth Failed: Customer {customer_id} is inactive")
             return jsonify({'message': 'هذا الحساب معطل حالياً'}), 401
         return f(customer, *args, **kwargs)
     return decorated

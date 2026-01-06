@@ -161,97 +161,98 @@ def send_booking_confirmation(to_email, booking):
     from email.mime.text import MIMEText
     from email.mime.image import MIMEImage
 
-    load_dotenv(override=True)
-    SENDER_EMAIL = os.getenv('MAIL_USERNAME')
-    SENDER_PASSWORD = os.getenv('MAIL_PASSWORD')
-    
-    if not SENDER_EMAIL or not SENDER_PASSWORD:
-        return False
-
-    customer = booking.customer
-    room = booking.room
-
-    # 1. توليد الQR Code
-    qr_data = f"Booking:{booking.booking_number}|Guest:{customer.full_name}|Room:{room.room_number}"
-    qr = qrcode.QRCode(version=1, box_size=10, border=5)
-    qr.add_data(qr_data)
-    qr.make(fit=True)
-    img = qr.make_image(fill_color="black", back_color="white")
-    
-    img_byte_arr = BytesIO()
-    img.save(img_byte_arr, format='PNG')
-    img_byte_arr = img_byte_arr.getvalue()
-
-    # 2. إنشاء محتوى الإيميل
-    html_content = f"""
-    <html dir="rtl" lang="ar">
-        <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f4; padding: 20px;">
-            <div style="max-width: 600px; margin: auto; background: white; border-radius: 15px; border: 1px solid #d4af37; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
-                <div style="background: linear-gradient(135deg, #1a1a1a 0%, #4a4a4a 100%); color: #d4af37; padding: 30px; text-align: center;">
-                    <h1 style="margin: 0; font-size: 24px;">تأكيد الحجز الفندقي</h1>
-                    <p style="margin: 10px 0 0; color: #fff; opacity: 0.8;">شكراً لاختياركم فندقنا الفاخر</p>
-                </div>
-                
-                <div style="padding: 30px;">
-                    <p style="font-size: 18px;">مرحباً <strong>{customer.full_name}</strong>،</p>
-                    <p>تم تأكيد حجزك بنجاح. إليك تفاصيل إقامتك القادمة:</p>
-                    
-                    <div style="background-color: #fdfaf0; border-right: 5px solid #d4af37; padding: 20px; margin: 20px 0;">
-                        <table style="width: 100%;">
-                            <tr>
-                                <td style="padding: 5px; color: #666;">رقم الحجز:</td>
-                                <td style="padding: 5px; font-weight: bold; font-size: 18px;">{booking.booking_number}</td>
-                            </tr>
-                            <tr>
-                                <td style="padding: 5px; color: #666;">الغرفة:</td>
-                                <td style="padding: 5px;">{room.room_number} ({room.get_room_type_display()})</td>
-                            </tr>
-                            <tr>
-                                <td style="padding: 5px; color: #666;">تاريخ الوصول:</td>
-                                <td style="padding: 5px;">{booking.check_in_date.strftime('%Y-%m-%d')}</td>
-                            </tr>
-                            <tr>
-                                <td style="padding: 5px; color: #666;">تاريخ المغادرة:</td>
-                                <td style="padding: 5px;">{booking.check_out_date.strftime('%Y-%m-%d')}</td>
-                            </tr>
-                        </table>
-                    </div>
-
-                    <div style="text-align: center; margin-top: 30px;">
-                        <p style="color: #666; margin-bottom: 10px;">يرجى إبراز رمز الـ QR التالي عند مكتب الاستقبال لتسريع عملية الدخول:</p>
-                        <img src="cid:booking_qr" style="width: 200px; height: 200px; border: 1px solid #ddd; padding: 5px;" alt="QR Code">
-                    </div>
-                </div>
-
-                <div style="background-color: #f9f9f9; padding: 20px; text-align: center; color: #888; font-size: 12px; border-top: 1px solid #eee;">
-                    <p>نتطلع لاستضافتك قريباً.</p>
-                    <p>فندق النخبة الذكي - تجربة لا تُنسى</p>
-                </div>
-            </div>
-        </body>
-    </html>
-    """
-
-    msg = MIMEMultipart("related")
-    msg["Subject"] = f"تأكيد حجزك رقم {booking.booking_number}"
-    msg["From"] = f"فندق النخبة <{SENDER_EMAIL}>"
-    msg["To"] = to_email
-
-    msg_alternative = MIMEMultipart("alternative")
-    msg.attach(msg_alternative)
-
-    msg_text = MIMEText(f"تم تأكيد حجزك رقم {booking.booking_number}", "plain", "utf-8")
-    msg_alternative.attach(msg_text)
-
-    msg_html = MIMEText(html_content, "html", "utf-8")
-    msg_alternative.attach(msg_html)
-
-    # إرفاق الـ QR Code كصورة مدمجة (Inline)
-    qr_image = MIMEImage(img_byte_arr)
-    qr_image.add_header('Content-ID', '<booking_qr>')
-    msg.attach(qr_image)
-
     try:
+        load_dotenv(override=True)
+        SENDER_EMAIL = os.getenv('MAIL_USERNAME')
+        SENDER_PASSWORD = os.getenv('MAIL_PASSWORD')
+        
+        if not SENDER_EMAIL or not SENDER_PASSWORD:
+            print("❌ Email configuration missing in .env")
+            return False
+
+        customer = booking.customer
+        room = booking.room
+
+        # 1. توليد الQR Code
+        qr_data = f"Booking:{booking.booking_number}|Guest:{customer.full_name}|Room:{room.room_number}"
+        qr = qrcode.QRCode(version=1, box_size=10, border=5)
+        qr.add_data(qr_data)
+        qr.make(fit=True)
+        img = qr.make_image(fill_color="black", back_color="white")
+        
+        img_byte_arr = BytesIO()
+        img.save(img_byte_arr, format='PNG')
+        img_byte_arr = img_byte_arr.getvalue()
+
+        # 2. إنشاء محتوى الإيميل
+        html_content = f"""
+        <html dir="rtl" lang="ar">
+            <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f4; padding: 20px;">
+                <div style="max-width: 600px; margin: auto; background: white; border-radius: 15px; border: 1px solid #d4af37; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                    <div style="background: linear-gradient(135deg, #1a1a1a 0%, #4a4a4a 100%); color: #d4af37; padding: 30px; text-align: center;">
+                        <h1 style="margin: 0; font-size: 24px;">تأكيد الحجز الفندقي</h1>
+                        <p style="margin: 10px 0 0; color: #fff; opacity: 0.8;">شكراً لاختياركم فندقنا الفاخر</p>
+                    </div>
+                    
+                    <div style="padding: 30px;">
+                        <p style="font-size: 18px;">مرحباً <strong>{customer.full_name}</strong>،</p>
+                        <p>تم تأكيد حجزك بنجاح. إليك تفاصيل إقامتك القادمة:</p>
+                        
+                        <div style="background-color: #fdfaf0; border-right: 5px solid #d4af37; padding: 20px; margin: 20px 0;">
+                            <table style="width: 100%;">
+                                <tr>
+                                    <td style="padding: 5px; color: #666;">رقم الحجز:</td>
+                                    <td style="padding: 5px; font-weight: bold; font-size: 18px;">{booking.booking_number}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 5px; color: #666;">الغرفة:</td>
+                                    <td style="padding: 5px;">{room.room_number} ({room.get_room_type_display()})</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 5px; color: #666;">تاريخ الوصول:</td>
+                                    <td style="padding: 5px;">{booking.check_in_date.strftime('%Y-%m-%d')}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 5px; color: #666;">تاريخ المغادرة:</td>
+                                    <td style="padding: 5px;">{booking.check_out_date.strftime('%Y-%m-%d')}</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="text-align: center; margin-top: 30px;">
+                            <p style="color: #666; margin-bottom: 10px;">يرجى إبراز رمز الـ QR التالي عند مكتب الاستقبال لتسريع عملية الدخول:</p>
+                            <img src="cid:booking_qr" style="width: 200px; height: 200px; border: 1px solid #ddd; padding: 5px;" alt="QR Code">
+                        </div>
+                    </div>
+
+                    <div style="background-color: #f9f9f9; padding: 20px; text-align: center; color: #888; font-size: 12px; border-top: 1px solid #eee;">
+                        <p>نتطلع لاستضافتك قريباً.</p>
+                        <p>فندق النخبة الذكي - تجربة لا تُنسى</p>
+                    </div>
+                </div>
+            </body>
+        </html>
+        """
+
+        msg = MIMEMultipart("related")
+        msg["Subject"] = f"تأكيد حجزك رقم {booking.booking_number}"
+        msg["From"] = f"فندق النخبة <{SENDER_EMAIL}>"
+        msg["To"] = to_email
+
+        msg_alternative = MIMEMultipart("alternative")
+        msg.attach(msg_alternative)
+
+        msg_text = MIMEText(f"تم تأكيد حجزك رقم {booking.booking_number}", "plain", "utf-8")
+        msg_alternative.attach(msg_text)
+
+        msg_html = MIMEText(html_content, "html", "utf-8")
+        msg_alternative.attach(msg_html)
+
+        # إرفاق الـ QR Code كصورة مدمجة (Inline)
+        qr_image = MIMEImage(img_byte_arr)
+        qr_image.add_header('Content-ID', '<booking_qr>')
+        msg.attach(qr_image)
+
         SMTP_SERVER = os.getenv('MAIL_SERVER', 'smtp.gmail.com')
         SMTP_PORT = int(os.getenv('MAIL_PORT', 587))
         server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
@@ -262,5 +263,5 @@ def send_booking_confirmation(to_email, booking):
         print(f"✅ Booking confirmation with QR sent to {to_email}")
         return True
     except Exception as e:
-        print(f"❌ Failed to send booking email: {e}")
+        print(f"❌ Error in send_booking_confirmation: {e}")
         return False

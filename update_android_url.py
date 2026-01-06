@@ -5,6 +5,7 @@ Update Android App Server URL
 """
 
 import sys
+import re
 from pathlib import Path
 
 def update_server_url(new_url):
@@ -16,23 +17,27 @@ def update_server_url(new_url):
         return False
 
     # قراءة المحتوى الحالي
-    content = config_file.read_text()
+    content = config_file.read_text(encoding='utf-8')
 
     # التأكد من صحة URL
     if not new_url.startswith(('http://', 'https://')):
         new_url = f"https://{new_url}"
+    
+    # ضمان وجود / في نهاية الرابط
+    if not new_url.endswith('/'):
+        new_url = f"{new_url}/"
 
-    # استبدال URL
-    old_line = 'public static final String NGROK_URL = "https://your-ngrok-url.ngrok.io/";'
-    new_line = f'public static final String NGROK_URL = "{new_url}";'
+    # تحديث CLOUDFLARE_URL
+    pattern = r'public static final String CLOUDFLARE_URL = ".*?";'
+    replacement = f'public static final String CLOUDFLARE_URL = "{new_url}";'
 
-    if old_line in content:
-        content = content.replace(old_line, new_line)
-        config_file.write_text(content)
-        print(f"✅ تم تحديث URL الخادم إلى: {new_url}")
+    if re.search(pattern, content):
+        content = re.sub(pattern, replacement, content)
+        config_file.write_text(content, encoding='utf-8')
+        print(f"✅ تم تحديث URL الخادم للأندرويد إلى: {new_url}")
         return True
     else:
-        print("⚠️ لم يتم العثور على السطر المطلوب - قد يكون محدث بالفعل")
+        print("⚠️ لم يتم العثور على متغير CLOUDFLARE_URL في الملف")
         return False
 
 def main():
@@ -42,13 +47,17 @@ def main():
     if len(sys.argv) > 1:
         new_url = sys.argv[1]
     else:
-        new_url = input("أدخل URL الخادم الجديد: ").strip()
+        new_url = input("أدخل URL الخادم الجديد (مثلاً https://xyz.trycloudflare.com): ").strip()
+
+    if not new_url:
+        print("❌ لم يتم إدخال رابط")
+        return
 
     if update_server_url(new_url):
         print("\n📱 الخطوات التالية:")
-        print("1. أعد بناء التطبيق: cd hotel_android_java && ./gradlew build")
-        print("2. ثبت التطبيق على هاتفك")
-        print("3. اختبر الاتصال")
+        print("1. افتح مشروع الأندرويد في Android Studio")
+        print("2. انتظر مزامنة Gradle")
+        print("3. شغل التطبيق")
         print("\n🎉 جاهز للاستخدام عبر الإنترنت!")
     else:
         print("❌ فشل في التحديث")

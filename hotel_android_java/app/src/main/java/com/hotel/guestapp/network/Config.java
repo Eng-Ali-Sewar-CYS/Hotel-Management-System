@@ -11,10 +11,10 @@ public class Config {
     // =====================================================
     
     // Cloudflare Tunnel URL (Stable Public Access)
-    public static final String CLOUDFLARE_URL = "https://priority-fact-suppliers-pharmacology.trycloudflare.com/";
+    public static final String CLOUDFLARE_URL = "https://touch-surplus-refinance-arrival.trycloudflare.com/";
     
-    // Playit.gg Tunnel URL (Current fallback)
-    public static final String PLAYIT_TUNNEL_URL = "http://star-unworried.gl.at.ply.gg:2935/";
+    // Playit.gg Tunnel URL (Current fallback) - Note: Make sure it's HTTP/HTTPS not UDP
+    public static final String PLAYIT_TUNNEL_URL = "http://people-skin.gl.at.ply.gg:45204/";
     
     // Production URL (for future cloud deployment)
     public static final String PRODUCTION_URL = "https://your-hotel-server.com/";
@@ -23,9 +23,6 @@ public class Config {
     public static final String DEVELOPMENT_URL = "http://10.0.2.2:5555/"; // Android emulator localhost
     public static final String LOCAL_NETWORK_URL = "http://192.168.1.100:5555/"; // Local network IP
     
-    // Legacy URLs
-    public static final String NGROK_URL = "https://your-ngrok-url.ngrok.io/";
-
     // =====================================================
     // Active Configuration - Change this to switch servers
     // =====================================================

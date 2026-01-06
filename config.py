@@ -33,7 +33,7 @@ class Config:
     
     # JWT Configuration
     JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY') or 'jwt-secret-key-change-this'
-    JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=15)
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=24) # Increased for smoother development/demo
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=30)
     
     # Login Configuration

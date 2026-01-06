@@ -28,6 +28,7 @@ def verify_api_key():
     expected_key = current_app.config.get('API_KEY') or "hotel-guest-app-2026-secure-key"
     
     if not api_key or api_key != expected_key:
+        print(f"⚠️ API Key Auth Failed! Received: {api_key}")
         return jsonify({
             'success': False,
             'message': 'Unauthorized access - Invalid API Key'
@@ -131,12 +132,16 @@ def create_booking(current_customer):
 
         return jsonify({
             'success': True,
+            'booking_id': booking.id,
             'booking_number': booking.booking_number,
             'total_price': booking.total_price,
             'message': 'تم الحجز بنجاح وتم إرسال تفاصيل الحجز ورمز الـ QR إلى بريدك الإلكتروني'
         })
 
     except Exception as e:
+        import traceback
+        print("❌ Error in create_booking:")
+        traceback.print_exc()
         db.session.rollback()
         return jsonify({'success': False, 'message': str(e)}), 500
 
