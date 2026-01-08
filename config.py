@@ -53,20 +53,30 @@ class Config:
     APP_NAME = 'نظام إدارة الفنادق الفاخر'
     APP_VERSION = '1.0.0'
     
+    # API Security
+    API_KEY = os.environ.get('API_KEY')
+    if not API_KEY and os.environ.get('FLASK_ENV') != 'development':
+         raise ValueError("CRITICAL: API_KEY must be set in environment for production.")
+    
     # Security Headers
     SECURITY_HEADERS = {
         'X-Frame-Options': 'SAMEORIGIN',
         'X-Content-Type-Options': 'nosniff',
         'X-XSS-Protection': '1; mode=block',
-        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:;"
     }
     
-    # Rate Limiting (for future implementation)
+    # CSRF Configuration
+    WTF_CSRF_TIME_LIMIT = 3600 # 1 hour
+    WTF_CSRF_SSL_STRICT = True
+    
+    # Rate Limiting (Active)
     RATELIMIT_ENABLED = True
     RATELIMIT_DEFAULT = "100 per hour"
     RATELIMIT_STORAGE_URL = "memory://"
     
-    # Email Configuration (for future notifications)
+    # Email Configuration
     MAIL_SERVER = os.environ.get('MAIL_SERVER')
     MAIL_PORT = int(os.environ.get('MAIL_PORT') or 587)
     MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS', 'true').lower() in ['true', 'on', '1']

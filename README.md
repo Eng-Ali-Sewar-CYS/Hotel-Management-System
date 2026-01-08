@@ -35,6 +35,9 @@
 | **حماية الهجمات** | SQL Injection, XSS, CSRF Prevention |
 | **قفل الحساب** | قفل تلقائي بعد 5 محاولات فاشلة |
 | **تشفير البيانات الحساسة** | تشفير PII للعملاء وبيانات الكاميرات |
+| **Rate Limiting** | تحديد معدل الطلبات (Protection against DDoS) |
+| **Input Sanitization** | تنقية المدخلات باستخدام Bleach لمنع XSS |
+| **Secure Docker** | حاويات تعمل بصلاحيات مقيدة (Rootless) |
 
 ### 🏨 إدارة الفندق
 | الميزة | الوصف |

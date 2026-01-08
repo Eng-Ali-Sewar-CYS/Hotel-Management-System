@@ -12,10 +12,9 @@ from app.utils.email_sender import send_otp_email, send_payment_receipt, send_bo
 from app.utils.bank_service import BankService
 import hashlib
 import time
-from app import db
-from datetime import datetime, timedelta
-import random
 from app.utils.yemen_validators import YemenValidators
+from app.models.audit_log import AuditLog
+from app import db, limiter
 
 @api_bp.before_request
 def verify_api_key():
@@ -25,9 +24,9 @@ def verify_api_key():
         return
         
     api_key = request.headers.get('X-API-Key')
-    expected_key = current_app.config.get('API_KEY') or "hotel-guest-app-2026-secure-key"
+    expected_key = current_app.config.get('API_KEY')
     
-    if not api_key or api_key != expected_key:
+    if not api_key or not expected_key or api_key != expected_key:
         print(f"⚠️ API Key Auth Failed! Received: {api_key}")
         return jsonify({
             'success': False,
@@ -44,6 +43,7 @@ def health_check():
     })
 
 @api_bp.route('/login', methods=['POST'])
+@limiter.limit("5 per minute")
 def login():
     """تسجيل دخول العميل من التطبيق"""
     data = request.get_json()
@@ -125,6 +125,20 @@ def create_booking(current_customer):
         
         room.status = 'reserved'
         db.session.add(booking)
+        
+        # Log the booking
+        AuditLog.log_action(
+            user=None, # Customer is not a 'User' model
+            action='create',
+            action_type='booking',
+            description=f"حجز غرفة من التطبيق: {room.room_number}",
+            target_type='Booking',
+            target_id=booking.id,
+            target_name=booking.booking_number,
+            ip_address=request.remote_addr,
+            severity='info'
+        )
+        
         db.session.commit()
 
         # إرسال تأكيد الحجز مع QR Code عبر الإيميل
@@ -207,6 +221,18 @@ def order_service(current_customer):
         
         db.session.add(req)
         db.session.add(notification)
+        
+        # Log the service request
+        AuditLog.log_action(
+            user=None,
+            action='create',
+            action_type='service_request',
+            description=f"طلب خدمة من التطبيق: {service_name}",
+            target_type='ServiceRequest',
+            target_id=req.id,
+            ip_address=request.remote_addr
+        )
+        
         db.session.commit()
         
         return jsonify({
@@ -218,6 +244,7 @@ def order_service(current_customer):
         return jsonify({'success': False, 'message': str(e)}), 500
 
 @api_bp.route('/register', methods=['POST'])
+@limiter.limit("3 per minute")
 def register():
     """إنشاء حساب جديد للعميل"""
     data = request.get_json()
@@ -281,6 +308,7 @@ def register():
         return jsonify({'success': False, 'message': str(e)}), 500
 
 @api_bp.route('/verify-otp', methods=['POST'])
+@limiter.limit("10 per minute")
 def verify_otp():
     """التحقق من كود الـ OTP لتفعيل الحساب أو تسجيل الدخول"""
     data = request.get_json()
@@ -449,6 +477,20 @@ def bank_pay_confirm(current_customer):
     booking.add_payment(pending.amount)
     db.session.add(payment)
     db.session.delete(pending)
+    
+    # Log the payment
+    AuditLog.log_action(
+        user=None,
+        action='create',
+        action_type='payment',
+        description=f"دفع بنكي من التطبيق بمبلغ {pending.amount}",
+        target_type='Payment',
+        target_id=payment.id,
+        target_name=payment.invoice_number,
+        ip_address=request.remote_addr,
+        severity='info'
+    )
+    
     db.session.commit()
     
     # 3. إرسال فاتورة الدفع لبريد العميل الالكتروني

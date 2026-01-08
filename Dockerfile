@@ -8,11 +8,19 @@ RUN apt-get update && apt-get install -y \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+# Create a non-privileged user to run the app
+RUN groupadd -r hotelgroup && useradd -r -g hotelgroup hoteluser
 
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Create app directory and set ownership
+WORKDIR /app
 COPY . .
+RUN chown -R hoteluser:hotelgroup /app
+
+# Switch to non-root user
+USER hoteluser
 
 EXPOSE 5000
 

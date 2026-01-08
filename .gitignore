@@ -90,3 +90,9 @@ tmp/
 *.tmp
 *.temp
 
+
+# Documentation - Exclude Personal/Internal Files
+reports_and_documentations/PROJECT_DEFENSE_GUIDE.md
+reports_and_documentations/FINAL_COMPLETION_PLAN.md
+reports_and_documentations/DEMO_SCRIPT.md
+reports_and_documentations/PRESENTATION_CONTENT.md

@@ -11,6 +11,7 @@ import os
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_jwt_extended import JWTManager
+from flask_wtf.csrf import CSRFProtect
 from prometheus_flask_exporter import PrometheusMetrics
 import logging
 from logging.handlers import RotatingFileHandler
@@ -34,6 +35,7 @@ login_manager = LoginManager()
 migrate = Migrate()
 limiter = Limiter(key_func=get_remote_address)
 jwt = JWTManager()
+csrf = CSRFProtect()
 metrics = None # Initialized in create_app to avoid context issues if needed, or global
 
 
@@ -57,12 +59,22 @@ def create_app(config_name='development'):
     setup_logging(app)
     
     
+    # Security settings
+    app.config['SESSION_COOKIE_HTTPONLY'] = True
+    app.config['REMEMBER_COOKIE_HTTPONLY'] = True
+    app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+    # app.config['SESSION_COOKIE_SECURE'] = True # Only for HTTPS
+    
     # Initialize extensions with app
     db.init_app(app)
     login_manager.init_app(app)
     migrate.init_app(app, db)
     limiter.init_app(app)
     jwt.init_app(app)
+    csrf.init_app(app)
+    
+    # Exclude API from CSRF protection as it uses API Keys/JWT
+    csrf.exempt(app.blueprints['api'])
     
     global metrics
     metrics = PrometheusMetrics(app)
@@ -126,6 +138,7 @@ def register_blueprints(app):
     from app.blueprints.surveillance import surveillance_bp
     from app.blueprints.system_settings import system_settings_bp
     from app.blueprints.smart_entry import smart_entry_bp
+    from app.blueprints.hotel_services import hotel_services_bp
 
     app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(dashboard_bp, url_prefix='/dashboard')
@@ -139,6 +152,7 @@ def register_blueprints(app):
     app.register_blueprint(surveillance_bp, url_prefix='/surveillance')
     app.register_blueprint(system_settings_bp, url_prefix='/settings')
     app.register_blueprint(smart_entry_bp, url_prefix='/smart-entry')
+    app.register_blueprint(hotel_services_bp, url_prefix='/services-manage')
     from app.blueprints.monitoring import monitoring_bp
     app.register_blueprint(monitoring_bp)
     

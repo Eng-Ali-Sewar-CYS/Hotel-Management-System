@@ -244,36 +244,41 @@
                 </div>
             </div>
 
-            <!-- Payment Details Table -->
+            <!-- Details Table -->
             <table class="invoice-table">
                 <thead>
                     <tr>
-                        <th>الوصف</th>
-                        <th>المبلغ</th>
+                        <th>البند</th>
+                        <th>التفاصيل</th>
+                        <th class="text-end">المبلغ</th>
                     </tr>
                 </thead>
                 <tbody>
+                    <!-- Room Charge -->
                     <tr>
-                        <td>
-                            <strong>دفعة للحجز {{ payment.booking.booking_number }}</strong><br>
-                            <small>طريقة الدفع: {{ payment.get_payment_method_display() }}</small>
-                            {% if payment.card_type %}
-                            <br><small>البطاقة: {{ payment.card_type }} ****{{ payment.card_last_four }}</small>
-                            {% endif %}
-                            {% if payment.payment_reference %}
-                            <br><small>المرجع: {{ payment.payment_reference }}</small>
-                            {% endif %}
-                        </td>
-                        <td><strong>{{ "%.2f"|format(payment.amount) }} ريال</strong></td>
+                        <td><strong>إقامة الغرفة</strong></td>
+                        <td>{{ payment.booking.room.room_type }} - {{ payment.booking.room.room_number }}</td>
+                        <td class="text-end">{{ "%.2f"|format(payment.booking.subtotal) }} ريال</td>
                     </tr>
+
+                    <!-- Service Requests -->
+                    {% if payment.booking.service_requests %}
+                    {% for req in payment.booking.service_requests %}
+                    {% if req.status == 'delivered' %}
+                    <tr>
+                        <td><strong>{{ req.service_name }}</strong></td>
+                        <td>طلب غرفة - {{ req.order_time.strftime('%Y-%m-%d') }}</td>
+                        <td class="text-end">{{ "%.2f"|format(req.price) }} ريال</td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                    {% endif %}
 
                     {% if payment.is_refunded %}
                     <tr>
-                        <td>
-                            <span class="text-danger">استرداد</span><br>
-                            <small>{{ payment.refund_reason or 'استرداد المبلغ' }}</small>
-                        </td>
-                        <td class="text-danger"><strong>-{{ "%.2f"|format(payment.refund_amount) }} ريال</strong></td>
+                        <td class="text-danger"><strong>استرداد</strong></td>
+                        <td class="text-danger">{{ payment.refund_reason or 'استرداد المبلغ' }}</td>
+                        <td class="text-end text-danger">-{{ "%.2f"|format(payment.refund_amount) }} ريال</td>
                     </tr>
                     {% endif %}
                 </tbody>
@@ -282,26 +287,18 @@
             <!-- Total Section -->
             <div class="total-section">
                 <div class="total-row">
-                    <span>المبلغ المدفوع:</span>
-                    <span>{{ "%.2f"|format(payment.amount) }} ريال</span>
+                    <span>المجموع الفرعي:</span>
+                    <span>{{ "%.2f"|format(payment.booking.total_price) }} ريال</span>
                 </div>
-
-                {% if payment.is_refunded %}
                 <div class="total-row">
-                    <span class="text-danger">المبلغ المسترد:</span>
-                    <span class="text-danger">-{{ "%.2f"|format(payment.refund_amount) }} ريال</span>
+                    <span>الضريبة (15% شاملة):</span>
+                    <span>{{ "%.2f"|format(payment.booking.tax_amount) }} ريال</span>
                 </div>
-
+                <hr>
                 <div class="total-row grand-total">
-                    <span>المبلغ الصافي:</span>
-                    <span>{{ "%.2f"|format(payment.amount - payment.refund_amount) }} ريال</span>
-                </div>
-                {% else %}
-                <div class="total-row grand-total">
-                    <span>المبلغ الإجمالي:</span>
+                    <span>المبلغ المدفوع في هذه المعاملة:</span>
                     <span>{{ "%.2f"|format(payment.amount) }} ريال</span>
                 </div>
-                {% endif %}
             </div>
 
             {% if payment.notes %}

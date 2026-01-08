@@ -9,6 +9,7 @@ import hmac
 from flask import current_app
 from app.services.encryption_service import EncryptionService
 from werkzeug.security import generate_password_hash, check_password_hash
+from app.utils.sanitizer import sanitize_input, sanitize_email
 
 
 
@@ -21,7 +22,7 @@ class Customer(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     
     # Personal Information (Stored Encrypted)
-    full_name = db.Column(db.String(100), nullable=False)
+    _full_name = db.Column('full_name', db.String(100), nullable=False)
     _phone = db.Column('phone', db.String(255), nullable=False)
     phone_hash = db.Column(db.String(64), index=True) # For searching
     
@@ -74,7 +75,15 @@ class Customer(db.Model):
     bookings = db.relationship('Booking', backref='customer', lazy='dynamic',
                               cascade='all, delete-orphan')
 
-    # Encryption Helpers
+    # Encryption & Sanitization Helpers
+    @property
+    def full_name(self):
+        return self._full_name
+
+    @full_name.setter
+    def full_name(self, value):
+        self._full_name = sanitize_input(value)
+
     @property
     def phone(self):
         return EncryptionService.decrypt(self._phone)
@@ -90,7 +99,8 @@ class Customer(db.Model):
 
     @email.setter
     def email(self, value):
-        self._email = EncryptionService.encrypt(value)
+        clean_email = sanitize_email(value)
+        self._email = EncryptionService.encrypt(clean_email)
 
     @property
     def id_card_number(self):

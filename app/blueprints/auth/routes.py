@@ -51,6 +51,7 @@ def login():
     return render_template('auth/login.html')
 
 @auth_bp.route('/verify-2fa', methods=['GET', 'POST'])
+@limiter.limit("3 per minute")
 def verify_2fa():
     """التحقق من المصادقة الثنائية"""
     from flask import session

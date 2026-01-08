@@ -402,6 +402,17 @@
                 <span>خدمات الغرف</span>
             </a>
 
+            <a href="{{ url_for('hotel_services.list_requests') }}"
+                class="nav-link {% if request.blueprint == 'hotel_services' and request.endpoint == 'hotel_services.list_requests' %}active{% endif %}">
+                <i class="bi bi-bell-fill text-warning"></i>
+                <span>طلبات الخدمات</span>
+            </a>
+            <a href="{{ url_for('hotel_services.list_items') }}"
+                class="nav-link {% if request.blueprint == 'hotel_services' and request.endpoint == 'hotel_services.list_items' %}active{% endif %}">
+                <i class="bi bi-menu-button-wide"></i>
+                <span>قائمة الطعام والخدمات</span>
+            </a>
+
             {% if current_user.has_permission('view_smart_entry') %}
             <a href="{{ url_for('smart_entry.index') }}"
                 class="nav-link {% if request.blueprint == 'smart_entry' %}active{% endif %}">
