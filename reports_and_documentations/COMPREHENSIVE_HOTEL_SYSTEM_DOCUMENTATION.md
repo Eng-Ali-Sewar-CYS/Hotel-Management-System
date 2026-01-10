@@ -1,4 +1,4 @@
-<img width="1920" height="1080" alt="login_page" src="https://github.com/user-attachments/assets/f5fed2a0-e12c-4ed5-9fec-960f585b0cde" /># 📋 التقرير الشامل لنظام إدارة الفنادق الفاخر
+# 📋 التقرير الشامل لنظام إدارة الفنادق الفاخر
 ## Complete Documentation Report - Hotel Management System
 
 ---
