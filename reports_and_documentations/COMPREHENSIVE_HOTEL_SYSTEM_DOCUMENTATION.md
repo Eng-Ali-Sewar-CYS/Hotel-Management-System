@@ -1,4 +1,4 @@
-# 📋 التقرير الشامل لنظام إدارة الفنادق الفاخر
+<img width="1920" height="1080" alt="login_page" src="https://github.com/user-attachments/assets/f5fed2a0-e12c-4ed5-9fec-960f585b0cde" /># 📋 التقرير الشامل لنظام إدارة الفنادق الفاخر
 ## Complete Documentation Report - Hotel Management System
 
 ---
@@ -2366,12 +2366,14 @@ TOTAL                 1245     45    96%
 
 
 ---
-![Login Page](login_page.png)
+<img width="1920" height="1080" alt="login_page" src="https://github.com/user-attachments/assets/be07ab75-dd7a-45eb-a063-b4066a0741c1" />
+
+![Login Page]()
 ### 15.3 لوحة التحكم الرئيسية (Executive Dashboard)
 مركز العمليات الذي يعرض ملخصاً فورياً لحالة الفندق، الإشغال، والإيرادات مع رسوم بيانية تفاعلية.
 
 #### لقطة شاشة:
-![لوحة التحكم الرئيسية](dashboard.png)
+<img width="1920" height="1080" alt="dashboard" src="https://github.com/user-attachments/assets/0fa5665c-a091-43f2-b864-58f77df6908f" />
 
 ---
 
@@ -2379,7 +2381,7 @@ TOTAL                 1245     45    96%
 واجهة مخصصة للمديرين للتحكم في حسابات الموظفين وتعيين الأدوار (RBAC) بدقة.
 
 #### لقطة شاشة:
-![إدارة المستخدمين](users_management.png)
+<img width="1920" height="1080" alt="users_management" src="https://github.com/user-attachments/assets/b4ea363c-8511-4291-b955-adeac6d81cfd" />
 
 ---
 
@@ -2387,7 +2389,7 @@ TOTAL                 1245     45    96%
 قاعدة بيانات شاملة للعملاء مع تشفير البيانات الحساسة لضمان الخصوصية التامة.
 
 #### لقطة شاشة:
-![إدارة العملاء](customers_management.png)
+<img width="1920" height="1080" alt="customers_management" src="https://github.com/user-attachments/assets/5977b3e8-1f50-4527-8615-c8075a865ea6" />
 
 ---
 
@@ -2395,7 +2397,7 @@ TOTAL                 1245     45    96%
 عرض شبكي يوضح حالات الغرف (متاحة، محجوزة، قيد التنظيف) مع إيقونات تعبيرية.
 
 #### لقطة شاشة:
-![إدارة الغرف](rooms_management.png)
+<img width="1920" height="1080" alt="rooms_management" src="https://github.com/user-attachments/assets/9fcab191-26e1-4016-9234-2d55850421c3" />
 
 ---
 
@@ -2403,7 +2405,7 @@ TOTAL                 1245     45    96%
 محرك الحجز الذي يمنع تعارض المواعيد ويدير عمليات تسجيل الدخول والخروج.
 
 #### لقطة شاشة:
-![إدارة الحجوزات](bookings_management.png)
+<img width="1920" height="1080" alt="booking_management" src="https://github.com/user-attachments/assets/4eeb41a2-655c-45ff-bcae-a0511528c152" />
 
 ---
 
@@ -2411,7 +2413,7 @@ TOTAL                 1245     45    96%
 واجهة متقدمة للمراقبة الأمنية الحية وتلقي تنبيهات التهديدات في الوقت الحقيقي.
 
 #### لقطة شاشة:
-![لوحة مراقبة الأمن SOC](Security_Operations_Center_(SOC).png)
+<img width="1920" height="1080" alt="Security_Operations_Center_(SOC)" src="https://github.com/user-attachments/assets/db4bc31e-3232-4cbd-9c83-99c8aef55d90" />
 
 ---
 
@@ -2419,7 +2421,7 @@ TOTAL                 1245     45    96%
 بث حي ومباشر من جميع الكاميرات مع خريطة تفاعلية لمواقعها داخل الفندق.
 
 #### لقطة شاشة:
-![نظام المراقبة بالكاميرات](Monitoring.png)
+<img width="1920" height="1080" alt="Monitoring" src="https://github.com/user-attachments/assets/2e4e360c-8563-4ec7-9eee-133598af53fe" />
 
 ---
 
@@ -2427,7 +2429,7 @@ TOTAL                 1245     45    96%
 تتبع جميع المعاملات المالية، الفواتير، والتحقق من عمليات الدفع البنكي.
 
 #### لقطة شاشة:
-![إدارة المدفوعات](Payments.png)
+<img width="1920" height="1080" alt="Payments" src="https://github.com/user-attachments/assets/c78c4840-d854-4c38-b6fa-37b143399c5c" />
 
 ---
 
@@ -2435,7 +2437,7 @@ TOTAL                 1245     45    96%
 واجهة لاستقبال وتنفيذ طلبات النزلاء (تنظيف، طعام، صيانة) بكفاءة عالية.
 
 #### لقطة شاشة:
-![إدارة الخدمات](Room_Services.png)
+<img width="1920" height="1080" alt="Room_Services" src="https://github.com/user-attachments/assets/af0918de-a4e8-4642-9b2f-12f6c14cabb0" />
 
 ---
 
@@ -2443,7 +2445,7 @@ TOTAL                 1245     45    96%
 إصدار وإدارة أكواد الدخول الذكية (Smart Keys) لغرف النزلاء والمرافق.
 
 #### لقطة شاشة:
-![نظام الدخول الذكي](Smart_Access.png)  
+<img width="1920" height="1080" alt="Smart_Access" src="https://github.com/user-attachments/assets/77d71260-11e6-462b-84b1-b9816143ecb6" />
 
 ---
 
@@ -2451,7 +2453,7 @@ TOTAL                 1245     45    96%
 سجل شامل وغير قابل للتعديل لجميع العمليات التي تمت على النظام لضمان الشفافية.
 
 #### لقطة شاشة:
-![سجلات التدقيق](Audit_Logs.png)
+<img width="1920" height="1080" alt="Audit_Logs" src="https://github.com/user-attachments/assets/383cb699-40c4-4a57-9446-5ee038caeef8" />
 
 ---
 
@@ -2459,7 +2461,7 @@ TOTAL                 1245     45    96%
 محرك توليد تقارير مفصلة للإيرادات، الإشغال، وتقييم أداء الفندق.
 
 #### لقطة شاشة:
-![التقارير والإحصائيات](reports.png)
+<img width="1920" height="1080" alt="reports" src="https://github.com/user-attachments/assets/7a9b2300-41e9-4da2-8dd3-749197103ce9" />
 
 ---
 
@@ -2467,7 +2469,7 @@ TOTAL                 1245     45    96%
 لوحة التحكم في إعدادات النظام، الموقع، والتكوينات الأمنية والتقنية.
 
 #### لقطة شاشة:
-![إعدادات النظام](System_Settings.png)
+<img width="1920" height="1080" alt="System_Settings" src="https://github.com/user-attachments/assets/97b60766-b65b-4338-a345-43efce70bc44" />
 
 ---
 
