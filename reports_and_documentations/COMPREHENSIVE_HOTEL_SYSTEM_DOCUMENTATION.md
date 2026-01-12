@@ -231,162 +231,176 @@
 
 يستخدم النظام **نمط MVC (Model-View-Controller)** مع **Blueprint Architecture** و **REST API** لدعم تطبيق الأندرويد:
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                              العملاء (Clients)                              │
-├─────────────────────────────────┬───────────────────────────────────────────┤
-│     🖥️ واجهة الويب الإدارية      │         📱 تطبيق الأندرويد للنزلاء         │
-│    (HTML/CSS/JS + Bootstrap)    │         (Java + Retrofit)                │
-└─────────────────────────────────┴───────────────────────────────────────────┘
-                │                                    │
-                │ HTTP/HTTPS                         │ REST API + JWT
-                ▼                                    ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           طبقة التطبيق (Flask)                              │
-├─────────────────────────────────┬───────────────────────────────────────────┤
-│      Web Blueprints             │           API Blueprint                   │
-│  ├── auth (المصادقة)            │    ├── /api/v1/login                     │
-│  ├── dashboard (لوحة التحكم)    │    ├── /api/v1/register                  │
-│  ├── bookings (الحجوزات)        │    ├── /api/v1/rooms                     │
-│  ├── customers (العملاء)        │    ├── /api/v1/book                      │
-│  ├── payments (المدفوعات)       │    ├── /api/v1/my-bookings               │
-│  ├── rooms (الغرف)              │    ├── /api/v1/bank/pay-initiate         │
-│  ├── reports (التقارير)         │    ├── /api/v1/bank/pay-confirm          │
-│  ├── surveillance (المراقبة)    │    └── /api/v1/order-service             │
-│  └── monitoring (SOC)           │                                          │
-└─────────────────────────────────┴───────────────────────────────────────────┘
-                │                                    │
-                ▼                                    ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                         طبقة الخدمات (Services)                             │
-├──────────────────┬──────────────────┬──────────────────┬────────────────────┤
-│  AuthService     │  BookingService  │  PaymentService  │  MonitoringService │
-│  CustomerService │  RoomService     │  BackupService   │  EncryptionService │
-└──────────────────┴──────────────────┴──────────────────┴────────────────────┘
-                                    │
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                         طبقة النماذج (Models - SQLAlchemy)                  │
-├───────────────┬───────────────┬───────────────┬───────────────┬─────────────┤
-│     User      │   Customer    │     Room      │    Booking    │   Payment   │
-│   AuditLog    │    Camera     │  AccessCode   │ ServiceRequest│ Notification│
-│ SystemSetting │ PendingPayment│ ServiceItem   │ SurveillanceEvent │         │
-└───────────────┴───────────────┴───────────────┴───────────────┴─────────────┘
-                                    │
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                      طبقة البيانات (SQLite / PostgreSQL)                    │
-└─────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TB
+    %% Styling Definitions
+    classDef client fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,rx:10,ry:10,color:#0d47a1;
+    classDef flask fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,rx:5,ry:5,color:#e65100;
+    classDef service fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,rx:5,ry:5,color:#1b5e20;
+    classDef db fill:#fce4ec,stroke:#c2185b,stroke-width:2px,rx:5,ry:5,color:#880e4f;
+    classDef unknown fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#4a148c;
+
+    subgraph ClientLayer [💻 طبقة العملاء - Clients]
+        direction LR
+        WebApp[🖥️ واجهة الويب الإدارية<br/>HTML/JS/Bootstrap]:::client
+        AndroidApp[📱 تطبيق الأندرويد<br/>Java + Retrofit]:::client
+    end
+
+    subgraph AppLayer [⚙️ طبقة التطبيق - Flask Server]
+        direction TB
+        Blueprints[📦 Blueprints Routes]:::flask
+        API[🔌 API Endpoints]:::flask
+    end
+
+    subgraph ServiceLayer [🧠 طبقة الخدمات - Business Logic]
+        AuthSvc[🔐 Auth Service]:::service
+        BookSvc[📅 Booking Service]:::service
+        PaySvc[💳 Payment Service]:::service
+        SecSvc[🛡️ Security & SOC]:::service
+    end
+
+    subgraph DataLayer [💾 طبقة البيانات - Persistence]
+        Models[📋 SQLAlchemy Models]:::db
+        DB[(🗄️ PostgreSQL Database)]:::db
+    end
+
+    %% Relationships
+    WebApp -->|HTTP/HTTPS| Blueprints
+    AndroidApp -->|REST API + JWT| API
+    
+    Blueprints --> ServiceLayer
+    API --> ServiceLayer
+    
+    ServiceLayer --> Models
+    Models --> DB
 ```
 
 ### 3.2 مخطط تدفق المصادقة المزدوجة (2FA)
 
-```
-┌──────────────┐     ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-│  📱 تطبيق    │     │  🔐 Flask    │     │  📧 Email    │     │  🗄️ Database │
-│  الأندرويد   │     │   Server     │     │   Service    │     │              │
-└──────┬───────┘     └──────┬───────┘     └──────┬───────┘     └──────┬───────┘
-       │                    │                    │                    │
-       │  1. POST /login    │                    │                    │
-       │  (phone, password) │                    │                    │
-       │───────────────────>│                    │                    │
-       │                    │  2. Verify         │                    │
-       │                    │  credentials       │                    │
-       │                    │───────────────────────────────────────>│
-       │                    │                    │                    │
-       │                    │  3. Generate OTP   │                    │
-       │                    │──────────────────>│                    │
-       │                    │                    │  4. Send Email    │
-       │                    │                    │  with OTP code    │
-       │                    │                    │                    │
-       │  5. requires_2fa   │                    │                    │
-       │<───────────────────│                    │                    │
-       │                    │                    │                    │
-       │  6. POST /verify-otp                    │                    │
-       │  (customer_id, otp)│                    │                    │
-       │───────────────────>│                    │                    │
-       │                    │  7. Verify OTP     │                    │
-       │                    │───────────────────────────────────────>│
-       │                    │                    │                    │
-       │  8. JWT Token      │                    │                    │
-       │<───────────────────│                    │                    │
-       │                    │                    │                    │
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as 📱 تطبيق الأندرويد
+    participant Server as 🔐 Flask Server
+    participant DB as 🗄️ Database
+    participant Email as 📧 Email Service
+
+    Note over App, Server: 1. محاولة تسجيل الدخول
+    App->>Server: POST /login (phone, password)
+    activate Server
+    
+    Server->>DB: Verify Credentials + Check 2FA
+    activate DB
+    DB-->>Server: User Valid, 2FA Required
+    deactivate DB
+    
+    Server->>Server: Generate OTP Code
+    
+    Server->>Email: Send OTP Email
+    activate Email
+    Email-->>Server: Sent Successfully
+    deactivate Email
+    
+    Server-->>App: 200 OK (Message: "OTP Required")
+    deactivate Server
+    
+    Note over App, Server: 2. إدخال رمز التحقق
+    App->>App: User Enters OTP
+    App->>Server: POST /verify-otp (otp_code)
+    activate Server
+    
+    Server->>DB: Verify OTP Hash
+    activate DB
+    DB-->>Server: OTP Valid (Hash Match)
+    deactivate DB
+    
+    Server->>Server: Generate JWT Token
+    
+    Server-->>App: 200 OK (Token + User Data)
+    deactivate Server
 ```
 
 ### 3.3 مخطط تدفق الحجز مع QR Code
 
-```
-┌──────────────┐     ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-│  📱 تطبيق    │     │  🔐 Flask    │     │  📧 Email    │     │  🗄️ Database │
-│  الأندرويد   │     │   Server     │     │   Service    │     │              │
-└──────┬───────┘     └──────┬───────┘     └──────┬───────┘     └──────┬───────┘
-       │                    │                    │                    │
-       │  1. GET /rooms     │                    │                    │
-       │───────────────────>│                    │                    │
-       │                    │  2. Query rooms    │                    │
-       │                    │───────────────────────────────────────>│
-       │  3. Available rooms│                    │                    │
-       │<───────────────────│                    │                    │
-       │                    │                    │                    │
-       │  4. POST /book     │                    │                    │
-       │  (room_id, dates)  │                    │                    │
-       │───────────────────>│                    │                    │
-       │                    │  5. Create booking │                    │
-       │                    │───────────────────────────────────────>│
-       │                    │                    │                    │
-       │                    │  6. Generate QR    │                    │
-       │                    │  Code & Send Email │                    │
-       │                    │──────────────────>│                    │
-       │                    │                    │     ┌─────────────┐│
-       │                    │                    │────>│ 📨 Email    ││
-       │                    │                    │     │ with QR Code││
-       │                    │                    │     └─────────────┘│
-       │  7. booking_number │                    │                    │
-       │<───────────────────│                    │                    │
-       │                    │                    │                    │
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as 📱 تطبيق الأندرويد
+    participant Server as 🔐 Flask Server
+    participant DB as 🗄️ Database
+    participant Email as 📧 Email Service
+
+    Note over App, Server: 1. استعراض الغرف
+    App->>Server: GET /rooms?dates=...
+    activate Server
+    Server->>DB: Query Available Rooms (Filter Dates)
+    activate DB
+    DB-->>Server: List[Room]
+    deactivate DB
+    Server-->>App: JSON (Available Rooms)
+    deactivate Server
+
+    Note over App, Server: 2. إنشاء الحجز
+    App->>Server: POST /book (room_id, dates, guests)
+    activate Server
+    
+    Server->>DB: Check Availability & Create Booking
+    activate DB
+    DB-->>Server: Booking Created (Pending)
+    deactivate DB
+    
+    Server->>Server: Generate QR Code
+    
+    Server->>Email: Send Booking Confirmation + QR
+    activate Email
+    Email-->>Server: Email Sent
+    deactivate Email
+    
+    Server-->>App: 201 Created (Booking ID & Number)
+    deactivate Server
 ```
 
 ### 3.4 مخطط تدفق الدفع البنكي الآمن
 
-```
-┌──────────────┐     ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-│  📱 تطبيق    │     │  🔐 Flask    │     │  🏦 Bank     │     │  📧 Email    │
-│  الأندرويد   │     │   Server     │     │   Service    │     │   Service    │
-└──────┬───────┘     └──────┬───────┘     └──────┬───────┘     └──────┬───────┘
-       │                    │                    │                    │
-       │  1. POST /bank/    │                    │                    │
-       │  pay-initiate      │                    │                    │
-       │  (account, amount) │                    │                    │
-       │───────────────────>│                    │                    │
-       │                    │  2. Check balance  │                    │
-       │                    │──────────────────>│                    │
-       │                    │  3. Balance OK     │                    │
-       │                    │<──────────────────│                    │
-       │                    │                    │                    │
-       │                    │  4. Generate OTP   │                    │
-       │                    │  & Store pending   │                    │
-       │                    │                    │                    │
-       │                    │  5. Send OTP to    │                    │
-       │                    │  account holder    │                    │
-       │                    │───────────────────────────────────────>│
-       │                    │                    │                    │
-       │  6. pending_id     │                    │                    │
-       │<───────────────────│                    │                    │
-       │                    │                    │                    │
-       │  7. POST /bank/    │                    │                    │
-       │  pay-confirm (otp) │                    │                    │
-       │───────────────────>│                    │                    │
-       │                    │  8. Verify OTP     │                    │
-       │                    │  & Deduct balance  │                    │
-       │                    │──────────────────>│                    │
-       │                    │                    │                    │
-       │                    │  9. Send receipt   │                    │
-       │                    │───────────────────────────────────────>│
-       │                    │                    │                    │
-       │  10. success +     │                    │                    │
-       │  remaining_amount  │                    │                    │
-       │<───────────────────│                    │                    │
-       │                    │                    │                    │
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as 📱 تطبيق الأندرويد
+    participant Server as 🔐 Flask Server
+    participant Bank as 🏦 Bank Simulator
+    participant Email as 📧 Email Service
+
+    Note over App, Server: 1. طلب دفع مبلغ
+    App->>Server: POST /bank/pay-initiate (account, amount)
+    activate Server
+    
+    Server->>Bank: Verify Account & Balance
+    activate Bank
+    Bank-->>Server: Account Valid, Balance Sufficient
+    deactivate Bank
+    
+    Server->>Server: Generate OTP & Store Pending Tx
+    Server->>Email: Send OTP to Customer
+    
+    Server-->>App: 200 OK (Pending Transaction ID)
+    deactivate Server
+    
+    Note over App, Server: 2. تأكيد الخصم
+    App->>Server: POST /bank/pay-confirm (otp, tx_id)
+    activate Server
+    
+    Server->>Bank: Deduct Amount
+    activate Bank
+    Bank-->>Server: Deduction Successful
+    deactivate Bank
+    
+    Server->>Server: Update Booking -> Confirmed
+    Server->>Server: Update Payment -> Completed
+    
+    Server->>Email: Send Payment Receipt
+    
+    Server-->>App: 200 OK (Success + Remaining Balance)
+    deactivate Server
 ```
 
 ### 3.2 هيكلية المشروع
