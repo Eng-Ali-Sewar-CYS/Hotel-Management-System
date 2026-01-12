@@ -3202,7 +3202,7 @@ export DATABASE_URL=postgresql://user:password@localhost/hotel_db
 ### 24.1 مخطط تدفق البيانات (Data Flow Diagram - DFD)
 يوضح المخطط التالي تدفق البيانات بين مكونات النظام، حدود الثقة (Trust Boundaries)، ونقاط التفاعل، مما ساعد في تحديد نقاط الضعف المحتملة.
 
-![Data Flow Diagram](DFD.jpg)
+![DFD](https://github.com/user-attachments/assets/e8617296-b53e-41d4-a9c4-a8a45692cfed)
 
 ### 24.2 تحليل التهديدات (STRIDE Analysis)
 بناءً على المخطط، تم تحليل التهديدات وفق نموذج **STRIDE**:
