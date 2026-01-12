@@ -101,7 +101,7 @@ reports_and_documentations/PRESENTATION_CONTENT.md
 cloudflared.exe
 
 # Docker Data
-
+/assets
 # Android
 hotel_android_java/.gradle/
 hotel_android_java/local.properties
