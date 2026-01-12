@@ -14,8 +14,8 @@ import csv
 @login_required
 def list_logs():
     """عرض سجلات التدقيق"""
-    # التحقق من الصلاحيات (المدير فقط)
-    if not current_user.is_admin():
+    # التحقق من الصلاحيات
+    if not current_user.has_permission('view_audit_logs'):
         return redirect(url_for('auth.unauthorized'))
     
     # الفلاتر
@@ -70,8 +70,8 @@ def list_logs():
 @login_required
 def login_logs():
     """عرض سجلات تسجيل الدخول"""
-    # التحقق من الصلاحيات (المدير فقط)
-    if not current_user.is_admin():
+    # التحقق من الصلاحيات
+    if not current_user.has_permission('view_audit_logs'):
         return redirect(url_for('auth.unauthorized'))
     
     # عرض سجلات تسجيل الدخول فقط
@@ -86,8 +86,8 @@ def login_logs():
 @login_required
 def view_log(log_id):
     """عرض تفاصيل سجل"""
-    # التحقق من الصلاحيات (المدير فقط)
-    if not current_user.is_admin():
+    # التحقق من الصلاحيات
+    if not current_user.has_permission('view_audit_logs'):
         return redirect(url_for('auth.unauthorized'))
     
     log = AuditLog.query.get_or_404(log_id)
@@ -99,8 +99,8 @@ def view_log(log_id):
 @login_required
 def export_audit_logs():
     """تصدير سجلات التدقيق إلى CSV"""
-    # التحقق من الصلاحيات (المدير فقط)
-    if not current_user.is_admin():
+    # التحقق من الصلاحيات
+    if not current_user.has_permission('view_audit_logs'):
         return redirect(url_for('auth.unauthorized'))
 
     # الحصول على الفلاتر من request
@@ -181,3 +181,31 @@ def export_audit_logs():
         download_name=f'audit_logs_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
     )
 
+@audit_bp.route('/delete/<int:log_id>', methods=['POST'])
+@login_required
+def delete_log(log_id):
+    """حذف سجل تدقيق"""
+    # التحقق من الصلاحيات (المدير فقط)
+    if not current_user.is_admin():
+        return redirect(url_for('auth.unauthorized'))
+    
+    log = AuditLog.query.get_or_404(log_id)
+    
+    # تسجيل عملية الحذف قبل الحذف نفسه (في سجل جديد)
+    AuditLog.log_action(
+        user=current_user,
+        action='delete',
+        action_type='audit_log',
+        description=f'حذف سجل التدقيق رقم: {log.id}',
+        target_type='AuditLog',
+        target_id=log.id,
+        ip_address=request.remote_addr,
+        severity='warning'
+    )
+    
+    db.session.delete(log)
+    db.session.commit()
+    
+    from flask import flash
+    flash('تم حذف سجل التدقيق بنجاح', 'success')
+    return redirect(url_for('audit.list_logs'))

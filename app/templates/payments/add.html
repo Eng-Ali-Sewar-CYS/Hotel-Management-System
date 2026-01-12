@@ -87,13 +87,20 @@
                     <div id="bankFields" style="display: none;">
                         <div class="mb-3">
                             {{ form.transaction_reference.label(class="form-label") }}
-                            {{ form.transaction_reference(class="form-control " + ("is-invalid" if
-                            form.transaction_reference.errors else "")) }}
+                            {{ form.transaction_reference(class="form-control " + ("is-invalid" if form.transaction_reference.errors else "")) }}
                             {% for error in form.transaction_reference.errors %}
                             <div class="invalid-feedback">{{ error }}</div>
                             {% endfor %}
                             <small class="text-muted">مطلوب عند الدفع بالتحويل لضمان الحقوق</small>
                         </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.notes.label(class="form-label") }}
+                        {{ form.notes(class="form-control", placeholder="ملاحظات إضافية (اختياري)...", rows="3") }}
+                        {% for error in form.notes.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
                     <div class="d-grid gap-2">

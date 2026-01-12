@@ -11,21 +11,80 @@ from datetime import datetime
 @login_required
 def list_requests():
     """عرض جميع طلبات الخدمات (المطعم، المغسلة، إلخ)"""
-    if not current_user.has_permission('view_system_settings'): # مؤقتاً نستخدم صلاحية الإدارة أو نضيف واحدة جديدة
-        return redirect(url_for('dashboard.index'))
+    if not current_user.has_permission('view_service_requests'):
+        return redirect(url_for('auth.unauthorized'))
     
     status_filter = request.args.get('status', 'pending')
     if status_filter == 'all':
         requests = ServiceRequest.query.order_by(ServiceRequest.order_time.desc()).all()
     else:
         requests = ServiceRequest.query.filter_by(status=status_filter).order_by(ServiceRequest.order_time.desc()).all()
+    
+    # الحصول على الحجوزات النشطة والقائمة للطلبات اليدوية
+    from app.models.booking import Booking
+    active_bookings = Booking.query.filter_by(status='checked_in').all()
+    service_items = ServiceItem.query.filter_by(is_available=True).all()
         
-    return render_template('hotel_services/requests.html', requests=requests, current_status=status_filter)
+    return render_template('hotel_services/requests.html', 
+                           requests=requests, 
+                           current_status=status_filter,
+                           active_bookings=active_bookings,
+                           service_items=service_items)
+
+@hotel_services_bp.route('/request/add', methods=['POST'])
+@login_required
+def add_request():
+    """إضافة طلب جديد يدوياً من قبل الموظف"""
+    if not current_user.has_permission('manage_service_requests'):
+        return jsonify({'success': False, 'error': 'Unauthorized'}), 403
+    
+    booking_id = request.form.get('booking_id')
+    item_id = request.form.get('item_id')
+    quantity = int(request.form.get('quantity', 1))
+    notes = request.form.get('notes', '')
+    
+    if not all([booking_id, item_id]):
+        flash('بيانات الطلب غير مكتملة', 'danger')
+        return redirect(url_for('hotel_services.list_requests'))
+    
+    from app.models.booking import Booking
+    booking = Booking.query.get(booking_id)
+    item = ServiceItem.query.get(item_id)
+    
+    if not booking or not item:
+        flash('الحجز أو الخدمة غير موجودة', 'danger')
+        return redirect(url_for('hotel_services.list_requests'))
+        
+    new_request = ServiceRequest(
+        booking_id=booking.id,
+        service_name=item.name,
+        category=item.category,
+        price=item.price * quantity,
+        quantity=quantity,
+        notes=notes,
+        status='pending',
+        order_time=datetime.utcnow()
+    )
+    
+    db.session.add(new_request)
+    db.session.commit()
+    
+    # إضافة المبلغ إلى الحجز
+    booking.total_price += new_request.price
+    booking.amount_due += new_request.price
+    db.session.commit()
+    
+    flash(f'تم إضافة طلب {item.name} للغرفة {booking.room.room_number}', 'success')
+    return redirect(url_for('hotel_services.list_requests'))
 
 @hotel_services_bp.route('/request/<int:request_id>/update-status', methods=['POST'])
 @login_required
 def update_request_status(request_id):
     """تحديث حالة الطلب (قيد التنفيذ، تم التوصيل، إلخ)"""
+    # Only housekeeping or admin/receptionist can update status
+    if not current_user.has_permission('manage_service_requests'):
+        return redirect(url_for('auth.unauthorized'))
+        
     req = ServiceRequest.query.get_or_404(request_id)
     new_status = request.form.get('status')
     
@@ -55,8 +114,8 @@ def update_request_status(request_id):
 @login_required
 def list_items():
     """إدارة قائمة الطعام والخدمات المتوفرة"""
-    if not current_user.has_permission('view_system_settings'):
-        return redirect(url_for('dashboard.index'))
+    if not current_user.has_permission('manage_service_items'):
+        return redirect(url_for('auth.unauthorized'))
         
     items = ServiceItem.query.all()
     return render_template('hotel_services/items.html', items=items)
@@ -65,8 +124,8 @@ def list_items():
 @login_required
 def add_item():
     """إضافة عنصر جديد للقائمة (طعام، خدمة)"""
-    if not current_user.has_permission('view_system_settings'):
-        return redirect(url_for('dashboard.index'))
+    if not current_user.has_permission('manage_service_items'):
+        return redirect(url_for('auth.unauthorized'))
         
     if request.method == 'POST':
         name = request.form.get('name')
@@ -92,7 +151,9 @@ def add_item():
 @hotel_services_bp.route('/item/<int:item_id>/toggle', methods=['POST'])
 @login_required
 def toggle_item_availability(item_id):
-    """تغيير حالة توفر عنصر (متاح/غير متاح)"""
+    if not current_user.has_permission('manage_service_items'):
+        return redirect(url_for('auth.unauthorized'))
+        
     item = ServiceItem.query.get_or_404(item_id)
     item.is_available = not item.is_available
     db.session.commit()
@@ -100,3 +161,16 @@ def toggle_item_availability(item_id):
     status = "متاح" if item.is_available else "غير متاح"
     flash(f'تم تغيير حالة {item.name} إلى {status}', 'info')
     return redirect(url_for('hotel_services.list_items'))
+
+@hotel_services_bp.route('/api/check-new')
+@login_required
+def check_new_requests():
+    """التحقق من وجود طلبات جديدة غير مشهودة"""
+    if not current_user.has_permission('manage_service_requests'):
+        return jsonify({'count': 0})
+        
+    pending_count = ServiceRequest.query.filter_by(status='pending').count()
+    return jsonify({
+        'count': pending_count,
+        'timestamp': datetime.utcnow().isoformat()
+    })

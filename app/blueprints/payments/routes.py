@@ -12,6 +12,7 @@ from app import db
 from datetime import datetime
 import json
 import csv
+import io
 
 
 @payments_bp.route('/')
@@ -19,7 +20,7 @@ import csv
 def list_payments():
     """عرض قائمة المدفوعات"""
     # التحقق من الصلاحيات
-    if not current_user.can_manage_payments():
+    if not current_user.has_permission('view_payments'):
         return redirect(url_for('auth.unauthorized'))
     
     # الفلترة حسب الحالة
@@ -42,7 +43,7 @@ def add_payment(booking_id):
     from app.blueprints.payments.forms import PaymentForm
     from app.services.payment_service import PaymentService
     
-    if not current_user.can_manage_payments():
+    if not current_user.has_permission('manage_payments'):
         return redirect(url_for('auth.unauthorized'))
     
     booking = Booking.query.get_or_404(booking_id)
@@ -175,7 +176,7 @@ def resend_receipt(payment_id):
 def view_payment(payment_id):
     """عرض تفاصيل دفعة"""
     # التحقق من الصلاحيات
-    if not current_user.can_manage_payments():
+    if not current_user.has_permission('view_payments'):
         return redirect(url_for('auth.unauthorized'))
     
     payment = Payment.query.get_or_404(payment_id)
@@ -188,7 +189,7 @@ def view_payment(payment_id):
 def invoice(payment_id):
     """طباعة فاتورة"""
     # التحقق من الصلاحيات
-    if not current_user.can_manage_payments():
+    if not current_user.has_permission('view_payments'):
         return redirect(url_for('auth.unauthorized'))
     
     payment = Payment.query.get_or_404(payment_id)
@@ -232,7 +233,7 @@ def refund_payment(payment_id):
 def export_payments():
     """تصدير المدفوعات إلى CSV"""
     # التحقق من الصلاحيات
-    if not current_user.can_manage_payments():
+    if not current_user.has_permission('view_payments'):
         return redirect(url_for('auth.unauthorized'))
 
     # الحصول على الفلاتر من request

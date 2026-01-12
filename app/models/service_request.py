@@ -11,8 +11,10 @@ class ServiceRequest(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     booking_id = db.Column(db.Integer, db.ForeignKey('bookings.id'), nullable=False)
     service_name = db.Column(db.String(100), nullable=False)
+    category = db.Column(db.String(50))
     price = db.Column(db.Float, default=0.0)
     quantity = db.Column(db.Integer, default=1)
+    notes = db.Column(db.Text)
     status = db.Column(db.String(20), default='pending') # pending, preparing, delivered, cancelled
     order_time = db.Column(db.DateTime, default=datetime.utcnow)
     

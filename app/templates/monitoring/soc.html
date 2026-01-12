@@ -130,8 +130,15 @@
         </div>
         <div>
             <form action="{{ url_for('monitoring.run_scan') }}" method="POST" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-danger btn-sm">
                     <i class="bi bi-shield-lock"></i> كشف محاولة التلاعب (FIM)
+                </button>
+            </form>
+            <form action="{{ url_for('monitoring.monitor_bookings') }}" method="POST" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-warning btn-sm">
+                    <i class="bi bi-alarm"></i> فحص مواعيد الخروج
                 </button>
             </form>
             <a href="{{ url_for('monitoring.export_audit') }}" class="btn btn-outline-info btn-sm">
@@ -272,8 +279,7 @@
     document.addEventListener('DOMContentLoaded', function () {
         const ctx = document.getElementById('securityTrendsChart').getContext('2d');
 
-        const trendsData = {{ trends| tojson
-    }};
+        const trendsData = {{ trends|tojson }};
 
     new Chart(ctx, {
         type: 'line',

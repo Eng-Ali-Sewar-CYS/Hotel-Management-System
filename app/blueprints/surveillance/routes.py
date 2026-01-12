@@ -19,6 +19,8 @@ active_streams = {}
 @login_required
 def dashboard():
     """لوحة تحكم المراقبة"""
+    if not current_user.has_permission('view_surveillance'):
+        return redirect(url_for('auth.unauthorized'))
     # الحصول على جميع الكاميرات
     cameras = Camera.query.order_by(Camera.location).all()
     
@@ -40,6 +42,8 @@ def dashboard():
 @login_required
 def list_cameras():
     """عرض قائمة الكاميرات"""
+    if not current_user.has_permission('view_surveillance'):
+        return redirect(url_for('auth.unauthorized'))
     # الفلترة
     status_filter = request.args.get('status', '')
     location_filter = request.args.get('location', '').strip()
@@ -67,7 +71,7 @@ def list_cameras():
 def add_camera():
     """إضافة كاميرا جديدة"""
     # التحقق من الصلاحيات (المدير فقط)
-    if not current_user.is_admin():
+    if not current_user.has_permission('manage_cameras'):
         return redirect(url_for('auth.unauthorized'))
     
     if request.method == 'POST':
@@ -141,6 +145,8 @@ def add_camera():
 @login_required
 def view_camera(camera_id):
     """عرض تفاصيل كاميرا"""
+    if not current_user.has_permission('view_surveillance'):
+        return redirect(url_for('auth.unauthorized'))
     camera = Camera.query.get_or_404(camera_id)
     
     return render_template('surveillance/view.html', camera=camera)
@@ -150,6 +156,8 @@ def view_camera(camera_id):
 @login_required
 def live_feed(camera_id):
     """عرض صفحة البث المباشر للكاميرا"""
+    if not current_user.has_permission('view_surveillance'):
+        return redirect(url_for('auth.unauthorized'))
     camera = Camera.query.get_or_404(camera_id)
     
     if camera.status != 'active':
@@ -186,6 +194,8 @@ def gen_frames(camera_id, rtsp_url):
 @login_required
 def video_feed(camera_id):
     """بث الفيديو الفعلي بصيغة MJPEG"""
+    if not current_user.has_permission('view_surveillance'):
+        return "Unauthorized", 403
     camera = Camera.query.get_or_404(camera_id)
     if not camera.rtsp_url:
         return "No RTSP URL configured", 400
@@ -199,7 +209,7 @@ def video_feed(camera_id):
 def edit_camera(camera_id):
     """تعديل كاميرا"""
     # التحقق من الصلاحيات (المدير فقط)
-    if not current_user.is_admin():
+    if not current_user.has_permission('manage_cameras'):
         return redirect(url_for('auth.unauthorized'))
     
     camera = Camera.query.get_or_404(camera_id)
@@ -247,7 +257,7 @@ def edit_camera(camera_id):
 def delete_camera(camera_id):
     """حذف كاميرا"""
     # التحقق من الصلاحيات (المدير فقط)
-    if not current_user.is_admin():
+    if not current_user.has_permission('manage_cameras'):
         return redirect(url_for('auth.unauthorized'))
     
     camera = Camera.query.get_or_404(camera_id)
@@ -294,7 +304,7 @@ def camera_status(camera_id):
 def update_health(camera_id):
     """API لتحديث حالة صحة الكاميرا"""
     # التحقق من الصلاحيات (المدير فقط)
-    if not current_user.is_admin():
+    if not current_user.has_permission('manage_cameras'):
         return jsonify({'success': False, 'message': 'غير مصرح'}), 403
     
     camera = Camera.query.get_or_404(camera_id)
@@ -312,6 +322,8 @@ def update_health(camera_id):
 @login_required
 def camera_map():
     """خريطة الكاميرات التفاعلية"""
+    if not current_user.has_permission('view_surveillance'):
+        return redirect(url_for('auth.unauthorized'))
     cameras = Camera.query.filter(
         Camera.coordinates_x.isnot(None),
         Camera.coordinates_y.isnot(None)

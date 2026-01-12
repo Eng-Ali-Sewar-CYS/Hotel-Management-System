@@ -38,11 +38,26 @@
                     </div>
 
                     <div class="col-md-6">
-                        <h6>بيانات الغرفة</h6>
-                        <p><strong>رقم الغرفة:</strong> {{ booking.room.room_number }}</p>
-                        <p><strong>نوع الغرفة:</strong> {{ booking.room.get_room_type_display() }}</p>
-                        <p><strong>الطابق:</strong> {{ booking.room.floor or 'غير محدد' }}</p>
-                        <p><strong>السعر لليلة:</strong> {{ booking.room.price_per_night }} ريال</p>
+                        <h6>تفاصيل الغرف</h6>
+                        {% if booking.booked_rooms.count() > 0 %}
+                            <ul class="list-unstyled">
+                            {% for br in booking.booked_rooms %}
+                                <li class="mb-2">
+                                    <strong>الغرفة {{ br.room.room_number }}</strong>
+                                    <span class="text-muted">({{ br.room.get_room_type_display() }})</span>
+                                    <br>
+                                    <small>السعر: {{ br.price_per_night }} ريال/ليلة</small>
+                                </li>
+                            {% endfor %}
+                            </ul>
+                        {% elif booking.room %}
+                            <p><strong>رقم الغرفة:</strong> {{ booking.room.room_number }}</p>
+                            <p><strong>نوع الغرفة:</strong> {{ booking.room.get_room_type_display() }}</p>
+                            <p><strong>الطابق:</strong> {{ booking.room.floor or 'غير محدد' }}</p>
+                            <p><strong>السعر لليلة:</strong> {{ booking.room.price_per_night }} ريال</p>
+                        {% else %}
+                             <p class="text-warning">لا توجد غرف محددة</p>
+                        {% endif %}
                     </div>
                 </div>
 
@@ -64,7 +79,9 @@
                         <p><strong>عدد الأطفال:</strong> {{ booking.number_of_children }}</p>
                         <p><strong>حالة الحجز:</strong>
                             {% if booking.status == 'confirmed' %}
-                            <span class="badge bg-warning">مؤكد</span>
+                            <span class="badge bg-success">مؤكد</span>
+                            {% elif booking.status == 'pending' %}
+                            <span class="badge bg-warning text-dark">معلق بانتظار الدفع</span>
                             {% elif booking.status == 'checked_in' %}
                             <span class="badge bg-success">مسجل دخول</span>
                             {% elif booking.status == 'checked_out' %}
@@ -256,6 +273,7 @@
                 {% if current_user.can_manage_bookings() %}
                 {% if booking.status == 'confirmed' %}
                 <form method="POST" action="{{ url_for('bookings.check_in', booking_id=booking.id) }}" class="mb-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn btn-success w-100"
                         onclick="return confirm('هل أنت متأكد من تسجيل دخول هذا الحجز؟')">
                         <i class="bi bi-box-arrow-in-right"></i> تسجيل الدخول
@@ -263,6 +281,7 @@
                 </form>
                 {% elif booking.status == 'checked_in' %}
                 <form method="POST" action="{{ url_for('bookings.check_out', booking_id=booking.id) }}" class="mb-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn btn-warning w-100"
                         onclick="return confirm('هل أنت متأكد من تسجيل خروج هذا الحجز؟')">
                         <i class="bi bi-box-arrow-left"></i> تسجيل الخروج
@@ -273,6 +292,7 @@
                 {% if booking.status in ['confirmed', 'checked_in'] %}
                 <form method="POST" action="{{ url_for('bookings.cancel_booking', booking_id=booking.id) }}"
                     class="mb-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-2">
                         <input type="text" class="form-control form-control-sm" name="reason"
                             placeholder="سبب الإلغاء (اختياري)">

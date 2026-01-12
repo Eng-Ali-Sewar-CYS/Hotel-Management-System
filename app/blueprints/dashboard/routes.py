@@ -92,7 +92,7 @@ def index():
 def stats():
     """صفحة الإحصائيات التفصيلية"""
     # يتطلب صلاحيات عرض التقارير
-    if not current_user.can_view_reports():
+    if not current_user.has_permission('view_reports'):
         return redirect(url_for('auth.unauthorized'))
     
     # إحصائيات الـ 7 أيام الماضية

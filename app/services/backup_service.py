@@ -51,26 +51,31 @@ class BackupService:
 
     @staticmethod
     def _backup_postgresql(backup_dir, timestamp):
-        """Logic for PostgreSQL backup using pg_dump via Docker"""
-        # Note: We assume the DB is running in a docker container named 'hotel_with_intigarivty-db-1'
-        # based on our docker-compose.yml
-        container_name = "hotel_with_intigarivty-db-1"
-        db_name = "hotel_db"
-        user = "postgres"
+        """Logic for PostgreSQL backup using pg_dump directly (Inside Docker)"""
+        import urllib.parse
+        
+        db_uri = current_app.config.get('SQLALCHEMY_DATABASE_URI', '')
+        parsed = urllib.parse.urlparse(db_uri)
+        
+        host = parsed.hostname or 'db'
+        user = parsed.username or 'postgres'
+        password = parsed.password or 'postgres'
+        db_name = parsed.path.lstrip('/') or 'hotel_db'
         
         backup_filename = f'backup_postgres_{timestamp}.sql'
         backup_path = os.path.join(backup_dir, backup_filename)
         
         try:
-            # We run pg_dump inside the container and redirect output to a local file
-            # This requires 'docker' to be in the system PATH where the app is running
+            # Prepare environment with password for pg_dump
+            env = os.environ.copy()
+            env['PGPASSWORD'] = password
+            
             command = [
-                'docker', 'exec', container_name, 
-                'pg_dump', '-U', user, '-d', db_name
+                'pg_dump', '-h', host, '-U', user, '-d', db_name
             ]
             
             with open(backup_path, 'w', encoding='utf-8') as f:
-                result = subprocess.run(command, stdout=f, stderr=subprocess.PIPE, text=True)
+                result = subprocess.run(command, stdout=f, stderr=subprocess.PIPE, text=True, env=env)
                 
             if result.returncode != 0:
                 if os.path.exists(backup_path):
@@ -80,6 +85,6 @@ class BackupService:
             return True, backup_path
             
         except FileNotFoundError:
-            return False, "أمر 'docker' غير موجود في PATH النظام. يرجى التأكد من تشغيل Docker."
+            return False, "أمر 'pg_dump' غير موجود في الحاوية. يرجى التأكد من تثبيت postgresql-client."
         except Exception as e:
             return False, f"فشل النسخ الاحتياطي لـ Postgres: {str(e)}"

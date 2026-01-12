@@ -14,6 +14,8 @@ import hashlib
 import time
 from app.utils.yemen_validators import YemenValidators
 from app.models.audit_log import AuditLog
+from datetime import datetime, timedelta
+import random
 from app import db, limiter
 
 @api_bp.before_request
@@ -110,28 +112,44 @@ def create_booking(current_customer):
         check_out_date = datetime.fromisoformat(check_out)
         
         from app.services.booking_service import BookingService
-        # Simple booking creation for API (using a wrapper or direct model)
-        # For simplicity in this demo, we use the model directly
+        
+        # إنشاء الحجز بحالة 'pending' (بانتظار الدفع)
         booking = Booking(
             customer_id=current_customer.id,
-            room_id=room.id,
+            room_id=room.id, # for backward compatibility
             check_in_date=check_in_date,
             check_out_date=check_out_date,
             booking_source='mobile_app',
-            status='confirmed'
+            status='pending', # ✅ تعليق الحجز حتى الدفع
+            number_of_guests=2, # Default for app now
+            number_of_adults=2,
+            number_of_children=0,
+            room_price_per_night=room.price_per_night # Mandatory field
         )
-        booking.room_price_per_night = room.price_per_night
+        
+        db.session.add(booking)
+        db.session.flush() # للحصول على ID
+        
+        # إضافة الغرفة إلى BookingRoom
+        from app.models.booking import BookingRoom
+        booking_room = BookingRoom(
+            booking_id=booking.id,
+            room_id=room.id,
+            price_per_night=room.price_per_night
+        )
+        db.session.add(booking_room)
+        
         booking.calculate_booking_details()
         
+        # حجز الغرفة مؤقتاً
         room.status = 'reserved'
-        db.session.add(booking)
         
         # Log the booking
         AuditLog.log_action(
             user=None, # Customer is not a 'User' model
             action='create',
             action_type='booking',
-            description=f"حجز غرفة من التطبيق: {room.room_number}",
+            description=f"حجز غرفة من التطبيق (معلق): {room.room_number}",
             target_type='Booking',
             target_id=booking.id,
             target_name=booking.booking_number,
@@ -141,7 +159,14 @@ def create_booking(current_customer):
         
         db.session.commit()
 
-        # إرسال تأكيد الحجز مع QR Code عبر الإيميل
+        # 1. توليد رمز الدخول الذكي تلقائياً
+        try:
+            from app.models.access_code import AccessCode
+            AccessCode.generate_for_booking(booking)
+        except Exception as e:
+            print(f"Error generating access code via API: {e}")
+
+        # 2. إرسال تأكيد الحجز مع QR Code و PIN عبر الإيميل
         send_booking_confirmation(current_customer.email, booking)
 
         return jsonify({
@@ -170,10 +195,12 @@ def my_bookings(current_customer):
             'number': b.booking_number,
             'status': b.get_status_display(),
             'room': b.room.room_number,
+            'room_type': b.room.get_room_type_display(),
             'check_in': b.check_in_date.strftime('%Y-%m-%d'),
             'check_out': b.check_out_date.strftime('%Y-%m-%d'),
             'total_price': b.total_price,
-            'amount_due': b.amount_due
+            'amount_due': b.amount_due,
+            'access_code': b.access_codes[0].pin_code if b.access_codes and b.access_codes[0].is_active else None
         } for b in bookings]
     })
 
@@ -206,6 +233,7 @@ def order_service(current_customer):
         req = ServiceRequest(
             booking_id=active_booking.id,
             service_name=service_name,
+            category='mobile_app',
             price=price
         )
         
@@ -475,6 +503,11 @@ def bank_pay_confirm(current_customer):
     )
     
     booking.add_payment(pending.amount)
+    
+    # ✅ تحديث حالة الحجز إلى مؤكد فور الدفع
+    if booking.status == 'pending' and booking.amount_paid > 0:
+        booking.status = 'confirmed'
+
     db.session.add(payment)
     db.session.delete(pending)
     
@@ -483,7 +516,7 @@ def bank_pay_confirm(current_customer):
         user=None,
         action='create',
         action_type='payment',
-        description=f"دفع بنكي من التطبيق بمبلغ {pending.amount}",
+        description=f"دفع بنكي من التطبيق بمبلغ {pending.amount} - تأكيد الحجز",
         target_type='Payment',
         target_id=payment.id,
         target_name=payment.invoice_number,

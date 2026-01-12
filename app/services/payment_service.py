@@ -118,6 +118,9 @@ class PaymentService:
              raise ValueError(f"لا يمكن دفع مبلغ ({amount}) أكبر من المستحق ({booking.amount_due:.2f})")
         
         payment = Payment(
+            booking_id=booking.id,
+            amount=amount,
+            payment_method=method,
             payment_date=datetime.utcnow(),
             status='completed',
             notes=notes,

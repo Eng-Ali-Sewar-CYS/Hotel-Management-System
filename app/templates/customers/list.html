@@ -71,6 +71,15 @@
                             <a href="{{ url_for('customers.edit_customer', customer_id=customer.id) }}" class="btn btn-sm btn-warning">
                                 <i class="bi bi-pencil"></i> تعديل
                             </a>
+
+                            {% if current_user.is_admin() %}
+                            <form action="{{ url_for('customers.delete_customer', customer_id=customer.id) }}" method="POST" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا العميل؟ لا يمكن التراجع عن هذا الإجراء.');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash"></i> حذف
+                                </button>
+                            </form>
+                            {% endif %}
                         </td>
                     </tr>
                     {% endfor %}

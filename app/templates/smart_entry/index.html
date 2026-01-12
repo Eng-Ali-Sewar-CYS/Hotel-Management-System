@@ -160,6 +160,7 @@ function cleanupExpiredCodes() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
                 }
             })
             .then(response => response.json())
@@ -180,11 +181,29 @@ function cleanupExpiredCodes() {
 
 function generateForTodayBookings() {
     InternalNotifications.confirm(
-        'هل تريد توليد رموز دخول لجميع الحجوزات النشطة اليوم؟',
-        'تأكيد التوليد',
+        'هل تريد توليد رموز دخول لجميع الحجوزات النشطة اليوم؟ سيتم إرسال الرموز عبر البريد الإلكتروني للنزلاء تلقائياً.',
+        'تأكيد التوليد الدفعي',
         () => {
-            InternalNotifications.info('سيتم تطبيق هذه الميزة قريباً', 'قريباً');
-            // TODO: تنفيذ توليد الرموز للحجوزات اليوم
+            InternalNotifications.info('جاري توليد الرموز، يرجى الانتظار...', 'عملية جارية');
+            fetch('/smart-entry/api/generate-today', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    InternalNotifications.success(data.message, 'نجح التوليد');
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    InternalNotifications.error(data.error, 'خطأ في التوليد');
+                }
+            })
+            .catch(error => {
+                InternalNotifications.error('حدث خطأ في الاتصال بالخادم', 'خطأ');
+            });
         }
     );
 }

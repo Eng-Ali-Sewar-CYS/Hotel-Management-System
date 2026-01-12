@@ -72,6 +72,7 @@
                             <td>{{ room.updated_at.strftime('%H:%M') }}</td>
                             <td>
                                 <form action="{{ url_for('rooms.complete_cleaning', room_id=room.id) }}" method="POST">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-success btn-sm">
                                         <i class="bi bi-check-lg"></i> تم التنظيف والجاهزية
                                     </button>
@@ -88,6 +89,7 @@
                             <td>{{ room.updated_at.strftime('%H:%M') }}</td>
                             <td>
                                 <form action="{{ url_for('rooms.complete_cleaning', room_id=room.id) }}" method="POST">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-success btn-sm">
                                         <i class="bi bi-check-lg"></i> انتهت الصيانة
                                     </button>

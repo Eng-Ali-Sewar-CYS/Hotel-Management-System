@@ -10,18 +10,15 @@ public class Config {
     // إعدادات الخادم - Server Configuration
     // =====================================================
     
-    // Cloudflare Tunnel URL (Stable Public Access)
-    public static final String CLOUDFLARE_URL = "https://touch-surplus-refinance-arrival.trycloudflare.com/";
-    
-    // Playit.gg Tunnel URL (Current fallback) - Note: Make sure it's HTTP/HTTPS not UDP
-    public static final String PLAYIT_TUNNEL_URL = "http://people-skin.gl.at.ply.gg:45204/";
+    // Cloudflare Tunnel URL (Public Access)
+    public static final String CLOUDFLARE_URL = "https://bangkok-prefix-virginia-according.trycloudflare.com/";
     
     // Production URL (for future cloud deployment)
     public static final String PRODUCTION_URL = "https://your-hotel-server.com/";
     
     // Local Development URL
-    public static final String DEVELOPMENT_URL = "http://10.0.2.2:5555/"; // Android emulator localhost
-    public static final String LOCAL_NETWORK_URL = "http://192.168.1.100:5555/"; // Local network IP
+    public static final String DEVELOPMENT_URL = "http://10.0.2.2:5000/"; // Android emulator localhost
+    public static final String LOCAL_NETWORK_URL = "http://192.168.1.100:5000/"; // Local network IP
     
     // =====================================================
     // Active Configuration - Change this to switch servers
@@ -49,7 +46,7 @@ public class Config {
     public static final boolean ENABLE_SSL_PINNING = false; // Set true for production
     public static final boolean ENABLE_CERTIFICATE_VALIDATION = true;
     
-    // API Key for additional authentication (optional)
+    // API Key for additional authentication
     public static final String API_KEY_HEADER = "X-API-Key";
     public static final String API_KEY = "hotel-guest-app-2026-secure-key";
 }

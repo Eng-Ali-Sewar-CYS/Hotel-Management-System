@@ -8,12 +8,13 @@ from app.blueprints.monitoring import monitoring_bp
 from app.services.monitoring_service import MonitoringService
 from app.models.audit_log import AuditLog
 from datetime import datetime, timedelta
+import io
 
 @monitoring_bp.route('/soc')
 @login_required
 def soc_dashboard():
     """Security Operations Center Dashboard"""
-    if not current_user.is_admin():
+    if not current_user.has_permission('view_soc'):
         flash('ليس لديك صلاحية الوصول لغرفة العمليات الأمنية', 'danger')
         return redirect(url_for('dashboard.index'))
     
@@ -49,7 +50,7 @@ def soc_dashboard():
 @login_required
 def run_scan():
     """Run System Integrity Scan"""
-    if not current_user.is_admin():
+    if not current_user.has_permission('view_soc'):
         return jsonify({'success': False, 'error': 'Unauthorized'}), 403
     
     from app.services.integrity_service import IntegrityService
@@ -61,18 +62,39 @@ def run_scan():
         flash(f'تنبيه أمني: تم اكتشاف مشاكل في سلامة النظام: {result}', 'danger')
         
     return redirect(url_for('monitoring.soc_dashboard'))
+
+@monitoring_bp.route('/check-bookings', methods=['POST'])
+@login_required
+def monitor_bookings():
+    """تحقق يدوي من الحجوزات المنتهية وإرسال الإشعارات"""
+    if not current_user.has_permission('view_soc'):
+        return jsonify({'success': False, 'error': 'Unauthorized'}), 403
+    
+    from app.services.booking_monitor_service import BookingMonitorService
+    results = BookingMonitorService.check_expiring_bookings()
+    
+    count = len(results)
+    if count > 0:
+        flash(f'تم فحص الحجوزات: تم إرسال {count} إشعار للنزلاء المنتهية إقامتهم اليوم.', 'info')
+    else:
+        flash('لا توجد حجوزات منتهية تحتاج لإشعارات حالياً.', 'secondary')
+        
+    return redirect(url_for('monitoring.soc_dashboard'))
 @monitoring_bp.route('/export-audit')
 @login_required
 def export_audit():
     """تصدير سجل التدقيق الأمني بصيغة CSV"""
-    if not current_user.is_admin():
+    if not current_user.has_permission('view_audit_logs'):
         return redirect(url_for('auth.unauthorized'))
     
     from app.services.audit_report_service import AuditReportService
     csv_data = AuditReportService.export_audit_csv(days=7)
     
-    return Response(
-        csv_data,
+    from flask import send_file
+    import io
+    return send_file(
+        io.BytesIO(csv_data.encode('utf-8-sig')),
         mimetype="text/csv",
-        headers={"Content-disposition": "attachment; filename=security_audit_report.csv"}
+        as_attachment=True,
+        download_name="security_audit_report.csv"
     )

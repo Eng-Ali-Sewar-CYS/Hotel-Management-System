@@ -28,6 +28,7 @@
                 </div>
 
                 <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
                         <label for="google_access_token" class="form-label">رمز الوصول (Access Token)</label>
                         <input type="password" class="form-control" id="google_access_token" name="access_token"
@@ -218,6 +219,7 @@ function testConnection() {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
         },
         body: JSON.stringify({ provider: 'google_drive' })
     })
@@ -249,6 +251,7 @@ function createTestBackup() {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
             }
         })
         .then(response => response.json())

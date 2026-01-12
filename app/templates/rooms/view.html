@@ -337,6 +337,15 @@
                             <li><a class="dropdown-item" href="#" onclick="changeStatus('out_of_order')">معطلة</a></li>
                         </ul>
                     </div>
+                    
+                    {% if current_user.has_permission('manage_rooms') and room.bookings.count() == 0 %}
+                    <form action="{{ url_for('rooms.delete_room', room_id=room.id) }}" method="POST" class="mt-2" onsubmit="return confirm('هل أنت متأكد من حذف هذه الغرفة؟ لا يمكن التراجع عن هذه العملية.');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-danger w-100">
+                            <i class="bi bi-trash"></i> حذف الغرفة نهائياً
+                        </button>
+                    </form>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -368,6 +377,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="statusForm" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="new_status" class="form-label">الحالة الجديدة</label>

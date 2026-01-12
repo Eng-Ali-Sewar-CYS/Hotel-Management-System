@@ -25,7 +25,7 @@ class User(UserMixin, db.Model):
     
     # Role and Permissions
     role = db.Column(db.String(20), nullable=False, default='staff')
-    # Roles: admin, receptionist, accountant, staff
+    # Roles: admin, receptionist, accountant, staff, housekeeping, security
     
     # Status
     is_active = db.Column(db.Boolean, default=True, nullable=False)
@@ -69,6 +69,10 @@ class User(UserMixin, db.Model):
     def is_accountant(self):
         """التحقق من صلاحيات المحاسب"""
         return self.role == 'accountant'
+
+    def is_security(self):
+        """التحقق من صلاحيات الأمن"""
+        return self.role == 'security'
     
     def can_manage_users(self):
         """هل يمكنه إدارة المستخدمين"""
@@ -86,16 +90,52 @@ class User(UserMixin, db.Model):
         """هل يمكنه عرض التقارير"""
         return self.role in ['admin', 'accountant']
 
+    def can_view_audit_logs(self):
+        """هل يمكنه عرض سجلات التدقيق"""
+        return self.role in ['admin', 'security']
+
     def has_permission(self, permission):
         """التحقق من الصلاحيات العامة"""
         permissions_map = {
+            # Booking permissions
+            'view_bookings': self.role in ['admin', 'receptionist', 'accountant', 'staff'],
+            'manage_bookings': self.role in ['admin', 'receptionist'],
+
+            # Customer permissions
+            'view_customers': self.role in ['admin', 'receptionist', 'accountant'],
+            'manage_customers': self.role in ['admin', 'receptionist'],
+
+            # Payment permissions
+            'view_payments': self.role in ['admin', 'accountant', 'receptionist'],
+            'manage_payments': self.role in ['admin', 'accountant'],
+
+            # Reports
+            'view_reports': self.role in ['admin', 'accountant'],
+
             # Smart Entry permissions
-            'view_smart_entry': self.role in ['admin', 'receptionist', 'staff'],
+            'view_smart_entry': self.role in ['admin', 'receptionist', 'staff', 'security'],
             'manage_smart_entry': self.role in ['admin', 'receptionist'],
 
             # Surveillance permissions
-            'view_surveillance': self.role in ['admin', 'staff'],
-            'manage_cameras': self.role in ['admin'],
+            'view_surveillance': self.role in ['admin', 'security', 'staff'],
+            'manage_cameras': self.role in ['admin', 'security'],
+
+            # Security Dashboard (SOC)
+            'view_soc': self.role in ['admin', 'security'],
+            'view_audit_logs': self.role in ['admin', 'security'],
+
+            # Housekeeping
+            'view_housekeeping': self.role in ['admin', 'receptionist', 'staff', 'housekeeping'],
+            'manage_housekeeping': self.role in ['admin', 'housekeeping'],
+
+            # Room permissions
+            'view_rooms': self.role in ['admin', 'receptionist', 'accountant', 'staff', 'housekeeping', 'security'],
+            'manage_rooms': self.role == 'admin',
+
+            # Hotel Services
+            'view_service_requests': self.role in ['admin', 'receptionist', 'staff', 'housekeeping'],
+            'manage_service_requests': self.role in ['admin', 'receptionist', 'housekeeping'],
+            'manage_service_items': self.role in ['admin', 'receptionist'],
 
             # System settings permissions
             'view_system_settings': self.role == 'admin',
@@ -109,7 +149,9 @@ class User(UserMixin, db.Model):
             'admin': 'مدير النظام',
             'receptionist': 'موظف استقبال',
             'accountant': 'محاسب',
-            'staff': 'موظف'
+            'staff': 'موظف عام',
+            'housekeeping': 'أخصائي خدمات غرف',
+            'security': 'مسؤول أمن'
         }
         return roles.get(self.role, 'غير محدد')
     

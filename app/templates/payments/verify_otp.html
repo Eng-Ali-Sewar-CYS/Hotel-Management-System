@@ -21,6 +21,7 @@
                 <h3 class="text-success">{{ amount }} ريال</h3>
 
                 <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-4 mt-4">
                         <label for="otp_code" class="form-label">أدخل رمز التحقق لإتمام الخصم</label>
                         <input type="text" class="form-control form-control-lg text-center letter-spacing-2"

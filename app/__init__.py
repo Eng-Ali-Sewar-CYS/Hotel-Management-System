@@ -13,6 +13,7 @@ from flask_limiter.util import get_remote_address
 from flask_jwt_extended import JWTManager
 from flask_wtf.csrf import CSRFProtect
 from prometheus_flask_exporter import PrometheusMetrics
+from flask_apscheduler import APScheduler
 import logging
 from logging.handlers import RotatingFileHandler
 
@@ -36,6 +37,7 @@ migrate = Migrate()
 limiter = Limiter(key_func=get_remote_address)
 jwt = JWTManager()
 csrf = CSRFProtect()
+scheduler = APScheduler()
 metrics = None # Initialized in create_app to avoid context issues if needed, or global
 
 
@@ -73,8 +75,23 @@ def create_app(config_name='development'):
     jwt.init_app(app)
     csrf.init_app(app)
     
-    # Exclude API from CSRF protection as it uses API Keys/JWT
-    csrf.exempt(app.blueprints['api'])
+    # Initialize Scheduler
+    if not scheduler.running:
+        scheduler.init_app(app)
+        scheduler.start()
+        
+        # إضافة المهام المجدولة
+        from app.services.booking_monitor_service import BookingMonitorService
+        if not scheduler.get_job('daily_booking_check'):
+            scheduler.add_job(
+                id='daily_booking_check',
+                func=BookingMonitorService.run_daily_check,
+                trigger='cron',
+                hour=14,
+                minute=0
+            )
+    
+
     
     global metrics
     metrics = PrometheusMetrics(app)
@@ -102,8 +119,16 @@ def create_app(config_name='development'):
     def load_user(user_id):
         return User.query.get(int(user_id))
     
+    # Register CLI commands
+    from app.commands import register_commands
+    register_commands(app)
+
     # Register blueprints
     register_blueprints(app)
+
+    # Exclude API from CSRF protection as it uses API Keys/JWT
+    if 'api' in app.blueprints:
+        csrf.exempt(app.blueprints['api'])
     
     # Register error handlers
     register_error_handlers(app)

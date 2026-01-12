@@ -96,3 +96,17 @@ reports_and_documentations/PROJECT_DEFENSE_GUIDE.md
 reports_and_documentations/FINAL_COMPLETION_PLAN.md
 reports_and_documentations/DEMO_SCRIPT.md
 reports_and_documentations/PRESENTATION_CONTENT.md
+
+# Cloudflare
+cloudflared.exe
+
+# Docker Data
+data/
+
+# Android
+hotel_android_java/.gradle/
+hotel_android_java/local.properties
+hotel_android_java/.idea/
+hotel_android_java/app/build/
+hotel_android_java/build/
+*.apk

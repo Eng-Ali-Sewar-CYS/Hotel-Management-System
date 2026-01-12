@@ -55,6 +55,7 @@
                                 </td>
                                 <td class="text-center">
                                     <form method="POST" action="{{ url_for('hotel_services.toggle_item_availability', item_id=item.id) }}" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                         <button type="submit" class="btn btn-sm btn-{{ 'outline-danger' if item.is_available else 'outline-success' }}">
                                             {{ 'إيقاف' if item.is_available else 'تفعيل' }}
                                         </button>

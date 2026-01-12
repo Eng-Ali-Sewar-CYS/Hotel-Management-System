@@ -16,6 +16,7 @@
             </div>
             <div class="card-body">
                 <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <!-- المصادقة الثنائية -->
                     <div class="mb-4">
                         <h5><i class="bi bi-key"></i> المصادقة الثنائية (2FA)</h5>
@@ -202,6 +203,7 @@ function toggleMaintenance() {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': '{{ csrf_token() }}'
             }
         })
         .then(response => {

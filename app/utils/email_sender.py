@@ -216,6 +216,12 @@ def send_booking_confirmation(to_email, booking):
                                     <td style="padding: 5px; color: #666;">تاريخ المغادرة:</td>
                                     <td style="padding: 5px;">{booking.check_out_date.strftime('%Y-%m-%d')}</td>
                                 </tr>
+                                {f'''
+                                <tr style="background-color: #fff9e6;">
+                                    <td style="padding: 10px; color: #b8860b; font-weight: bold;">رمز الدخول الذكي (PIN):</td>
+                                    <td style="padding: 10px; font-weight: bold; font-size: 20px; color: #d4af37; letter-spacing: 3px;">{booking.access_codes[0].pin_code if booking.access_codes else 'سيتم إرساله لاحقاً'}</td>
+                                </tr>
+                                ''' if hasattr(booking, 'access_codes') and booking.access_codes else ''}
                             </table>
                         </div>
 
@@ -264,4 +270,53 @@ def send_booking_confirmation(to_email, booking):
         return True
     except Exception as e:
         print(f"❌ Error in send_booking_confirmation: {e}")
+        return False
+
+def send_generic_notification(to_email, subject, body):
+    """إرسال إشعارات عامة بسيطة للنظام"""
+    import smtplib, os
+    from email.mime.text import MIMEText
+    from email.mime.multipart import MIMEMultipart
+    from dotenv import load_dotenv
+    
+    load_dotenv(override=True)
+    SMTP_SERVER = os.getenv('MAIL_SERVER', 'smtp.gmail.com')
+    SMTP_PORT = int(os.getenv('MAIL_PORT', 587))
+    SENDER_EMAIL = os.getenv('MAIL_USERNAME')
+    SENDER_PASSWORD = os.getenv('MAIL_PASSWORD')
+    
+    if not SENDER_EMAIL or not SENDER_PASSWORD:
+        return False
+        
+    html_content = f"""
+    <html dir="rtl" lang="ar">
+        <body style="font-family: Arial, sans-serif; text-align: center; background-color: #f8f9fa; padding: 30px;">
+            <div style="max-width: 600px; margin: auto; background: white; border-radius: 10px; border-top: 5px solid #d4af37; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h2 style="color: #1a1a1a;">فندق النخبة</h2>
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+                <p style="font-size: 1.2em; color: #333; line-height: 1.6;">{body}</p>
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+                <footer style="color: #999; font-size: 0.8em;">هذا الإيميل مرسل آلياً من نظام إدارة الفندق</footer>
+            </div>
+        </body>
+    </html>
+    """
+    
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = subject
+    msg["From"] = f"نظام النخبة الذكي <{SENDER_EMAIL}>"
+    msg["To"] = to_email
+    
+    msg.attach(MIMEText(body, "plain", "utf-8"))
+    msg.attach(MIMEText(html_content, "html", "utf-8"))
+    
+    try:
+        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
+        server.starttls()
+        server.login(SENDER_EMAIL, SENDER_PASSWORD)
+        server.send_message(msg)
+        server.quit()
+        return True
+    except Exception as e:
+        print(f"Failed to send generic email: {e}")
         return False

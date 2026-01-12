@@ -390,28 +390,37 @@
             </a>
             {% endif %}
 
+            {% if current_user.role in ['admin', 'receptionist', 'accountant'] %}
             <a href="{{ url_for('rooms.list_rooms') }}"
                 class="nav-link {% if request.endpoint == 'rooms.list_rooms' %}active{% endif %}">
                 <i class="bi bi-door-closed"></i>
                 <span>الغرف</span>
             </a>
+            {% endif %}
 
+            {% if current_user.has_permission('view_housekeeping') %}
             <a href="{{ url_for('rooms.housekeeping') }}"
                 class="nav-link {% if request.endpoint == 'rooms.housekeeping' %}active{% endif %}">
                 <i class="bi bi-stars"></i>
                 <span>خدمات الغرف</span>
             </a>
+            {% endif %}
 
+            {% if current_user.has_permission('view_service_requests') %}
             <a href="{{ url_for('hotel_services.list_requests') }}"
                 class="nav-link {% if request.blueprint == 'hotel_services' and request.endpoint == 'hotel_services.list_requests' %}active{% endif %}">
                 <i class="bi bi-bell-fill text-warning"></i>
                 <span>طلبات الخدمات</span>
             </a>
+            {% endif %}
+            
+            {% if current_user.has_permission('manage_service_items') %}
             <a href="{{ url_for('hotel_services.list_items') }}"
                 class="nav-link {% if request.blueprint == 'hotel_services' and request.endpoint == 'hotel_services.list_items' %}active{% endif %}">
                 <i class="bi bi-menu-button-wide"></i>
                 <span>قائمة الطعام والخدمات</span>
             </a>
+            {% endif %}
 
             {% if current_user.has_permission('view_smart_entry') %}
             <a href="{{ url_for('smart_entry.index') }}"
@@ -421,11 +430,13 @@
             </a>
             {% endif %}
 
+            {% if current_user.role in ['admin', 'receptionist', 'accountant'] %}
             <a href="{{ url_for('customers.list_customers') }}"
                 class="nav-link {% if request.blueprint == 'customers' %}active{% endif %}">
                 <i class="bi bi-people"></i>
                 <span>العملاء</span>
             </a>
+            {% endif %}
 
             {% if current_user.can_manage_payments() %}
             <a href="{{ url_for('payments.list_payments') }}"
@@ -443,11 +454,13 @@
             </a>
             {% endif %}
 
+            {% if current_user.has_permission('view_surveillance') %}
             <a href="{{ url_for('surveillance.dashboard') }}"
                 class="nav-link {% if request.blueprint == 'surveillance' %}active{% endif %}">
                 <i class="bi bi-camera-video"></i>
                 <span>المراقبة</span>
             </a>
+            {% endif %}
 
             {% if current_user.can_manage_users() %}
             <a href="{{ url_for('users.list_users') }}"
@@ -457,12 +470,15 @@
             </a>
             {% endif %}
 
-            {% if current_user.is_admin() %}
+            {% if current_user.can_view_audit_logs() %}
             <a href="{{ url_for('audit.list_logs') }}"
                 class="nav-link {% if request.blueprint == 'audit' %}active{% endif %}">
                 <i class="bi bi-shield-check"></i>
                 <span>سجلات التدقيق</span>
             </a>
+            {% endif %}
+
+            {% if current_user.has_permission('view_soc') %}
             <a href="{{ url_for('monitoring.soc_dashboard') }}"
                 class="nav-link {% if request.endpoint == 'monitoring.soc_dashboard' %}active{% endif %}">
                 <i class="bi bi-activity"></i>
@@ -654,7 +670,10 @@
         // تحديد إشعار كمقروء
         function markAsRead(notificationId) {
             fetch(`/settings/notifications/mark-read/${notificationId}`, {
-                method: 'POST'
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                }
             })
                 .then(response => {
                     if (response.ok) {
@@ -681,11 +700,61 @@
             return date.toLocaleDateString('ar-SA');
         }
 
+        // نظام تنبيهات طلبات الخدمة اللحظي للموظفين
+        let lastRequestCount = -1;
+        function checkLiveServiceRequests() {
+            fetch('/services-manage/api/check-new')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.count > 0) {
+                        // إذا كان هناك زيادة في الطلبات أو أول مرة يتم الفحص
+                        if (lastRequestCount !== -1 && data.count > lastRequestCount) {
+                            InternalNotifications.warning(
+                                `يوجد طلب خدمة جديد قيد الانتظار! (إجمالي: ${data.count})`,
+                                'تنبيه: طلب جديد',
+                                10000
+                            );
+                            // تشغيل صوت تنبيه بسيط
+                            try {
+                                const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+                                audio.play();
+                            } catch (e) {
+                                console.log("Audio play blocked by browser");
+                            }
+                        }
+                        
+                        // تحديث أي عداد موجود في القائمة الجانبية (اختياري)
+                        const bellIcon = document.querySelector('.bi-bell-fill');
+                        if (bellIcon) {
+                            let badge = bellIcon.parentElement.querySelector('.badge');
+                            if (!badge) {
+                                badge = document.createElement('span');
+                                badge.className = 'badge bg-danger ms-auto';
+                                bellIcon.parentElement.appendChild(badge);
+                            }
+                            badge.textContent = data.count;
+                        }
+                    } else {
+                        // مسح الشارة إذا لم توجد طلبات
+                        const badge = document.querySelector('.nav-link .bi-bell-fill + .badge');
+                        if (badge) badge.remove();
+                    }
+                    lastRequestCount = data.count;
+                })
+                .catch(error => console.error('Error checking live requests:', error));
+        }
+
         // تحديث الإشعارات عند تحميل الصفحة
         document.addEventListener('DOMContentLoaded', function () {
             updateNotifications();
             // تحديث كل 30 ثانية
             setInterval(updateNotifications, 30000);
+            
+            // تفعيل تنبيهات الخدمة فقط للموظفين المخولين
+            {% if current_user.has_permission('manage_service_requests') %}
+                checkLiveServiceRequests();
+                setInterval(checkLiveServiceRequests, 20000); // فحص كل 20 ثانية
+            {% endif %}
         });
 
         // نظام الإشعارات الداخلي

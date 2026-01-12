@@ -16,6 +16,8 @@ from datetime import datetime
 @login_required
 def list_bookings():
     """عرض قائمة الحجوزات"""
+    if not current_user.has_permission('view_bookings'):
+        return redirect(url_for('auth.unauthorized'))
     # الفلترة حسب الحالة
     status_filter = request.args.get('status', '')
     
@@ -33,6 +35,8 @@ def list_bookings():
 @login_required
 def view_booking(booking_id):
     """عرض تفاصيل الحجز"""
+    if not current_user.has_permission('view_bookings'):
+        return redirect(url_for('auth.unauthorized'))
     booking = Booking.query.get_or_404(booking_id)
     payments = booking.payments.all()
     return render_template('bookings/view.html', booking=booking, payments=payments)
@@ -43,14 +47,14 @@ def view_booking(booking_id):
 @login_required
 def add_booking():
     """إضافة حجز جديد"""
-    if not current_user.can_manage_bookings():
+    if not current_user.has_permission('manage_bookings'):
         return redirect(url_for('auth.unauthorized'))
     
     from app.blueprints.bookings.forms import BookingForm
     from app.services.booking_service import BookingService
     
     form = BookingForm()
-    form.customer_id.choices = [(c.id, f"{c.full_name} ({c.phone})") for c in Customer.query.order_by(Customer.full_name).all()]
+    form.customer_id.choices = [(c.id, f"{c.full_name} ({c.phone})") for c in Customer.query.order_by(Customer._full_name).all()]
     form.room_id.choices = [(r.id, f"غرفة {r.room_number} - {r.room_type} ({r.price_per_night} ريال)") for r in Room.query.filter_by(status='available').order_by(Room.room_number).all()]
     
     if form.validate_on_submit():
@@ -68,7 +72,7 @@ def add_booking():
 @login_required
 def check_in(booking_id):
     """تسجيل دخول نزيل"""
-    if not current_user.can_manage_bookings():
+    if not current_user.has_permission('manage_bookings'):
         return redirect(url_for('auth.unauthorized'))
     
     from app.services.booking_service import BookingService
@@ -85,7 +89,7 @@ def check_in(booking_id):
 @login_required
 def check_out(booking_id):
     """تسجيل خروج نزيل"""
-    if not current_user.can_manage_bookings():
+    if not current_user.has_permission('manage_bookings'):
         return redirect(url_for('auth.unauthorized'))
     
     from app.services.booking_service import BookingService
@@ -102,7 +106,7 @@ def check_out(booking_id):
 @login_required
 def cancel_booking(booking_id):
     """إلغاء الحجز"""
-    if not current_user.can_manage_bookings():
+    if not current_user.has_permission('manage_bookings'):
         return redirect(url_for('auth.unauthorized'))
     
     reason = request.form.get('reason', '').strip()
@@ -135,13 +139,25 @@ def check_availability():
     except ValueError:
         return jsonify({'available': False, 'message': 'تنسيق تاريخ غير صحيح'})
     
-    # التحقق من وجود حجوزات متعارضة
-    conflicting_bookings = Booking.query.filter(
-        Booking.room_id == room_id,
-        Booking.status.in_(['confirmed', 'checked_in']),
+    # التحقق من وجود حجوزات متعارضة (النظام القديم + الجديد)
+    # 1. التحقق في جدول BookingRoom (للحجوزات الجديدة ومتعددة الغرف)
+    from app.models.booking import BookingRoom
+    
+    conflicting_bookings = BookingRoom.query.join(Booking).filter(
+        BookingRoom.room_id == room_id,
+        Booking.status.in_(['confirmed', 'checked_in', 'pending']),
         Booking.check_in_date < check_out_date,
         Booking.check_out_date > check_in_date
     ).count()
+    
+    # 2. التحقق في جدول Booking مباشرة (للحجوزات القديمة - Backward Compatibility)
+    if conflicting_bookings == 0:
+        conflicting_bookings = Booking.query.filter(
+            Booking.room_id == room_id,
+            Booking.status.in_(['confirmed', 'checked_in', 'pending']),
+            Booking.check_in_date < check_out_date,
+            Booking.check_out_date > check_in_date
+        ).count()
     
     if conflicting_bookings > 0:
         return jsonify({

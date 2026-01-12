@@ -199,7 +199,7 @@ function generateQRCode() {
 function downloadQR() {
     const canvas = document.getElementById('qr-canvas');
     const link = document.createElement('a');
-    link.download = `qr_code_${ {{ code.pin_code }} }.png`;
+    link.download = "qr_code_{{ code.pin_code }}.png";
     link.href = canvas.toDataURL();
     link.click();
 }
@@ -213,6 +213,7 @@ function deactivateCode() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
                 }
             })
             .then(response => response.json())
@@ -238,6 +239,7 @@ function extendCode() {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
             },
             body: JSON.stringify({ valid_until: newDate })
         })
@@ -265,6 +267,7 @@ function regenerateCode() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
                 }
             })
             .then(response => response.json())

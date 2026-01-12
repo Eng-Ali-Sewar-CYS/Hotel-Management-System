@@ -69,12 +69,12 @@ class Config:
     
     # CSRF Configuration
     WTF_CSRF_TIME_LIMIT = 3600 # 1 hour
-    WTF_CSRF_SSL_STRICT = True
+    WTF_CSRF_SSL_STRICT = False # Set to False for HTTP/Localhost development
     
     # Rate Limiting (Active)
     RATELIMIT_ENABLED = True
     RATELIMIT_DEFAULT = "100 per hour"
-    RATELIMIT_STORAGE_URL = "memory://"
+    RATELIMIT_STORAGE_URL = os.environ.get('REDIS_URL') or "memory://"
     
     # Email Configuration
     MAIL_SERVER = os.environ.get('MAIL_SERVER')
@@ -87,6 +87,9 @@ class Config:
     BACKUP_ENABLED = True
     BACKUP_FOLDER = os.path.join(BASE_DIR, 'backups')
     BACKUP_RETENTION_DAYS = 30
+    
+    # Scheduler Configuration
+    SCHEDULER_API_ENABLED = True
 
 
 class DevelopmentConfig(Config):

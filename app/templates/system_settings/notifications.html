@@ -146,6 +146,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form method="POST" action="{{ url_for('system_settings.create_notification') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-md-6 mb-3">
@@ -212,7 +213,10 @@
 <script>
 function toggleNotificationRead(notificationId) {
     fetch(`/settings/notifications/mark-read/${notificationId}`, {
-        method: 'POST'
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token() }}'
+        }
     })
     .then(response => {
         if (response.ok) {
@@ -225,7 +229,10 @@ function toggleNotificationRead(notificationId) {
 function markAllAsRead() {
     if (confirm('هل أنت متأكد من رغبتك في تحديد جميع الإشعارات كمقروءة؟')) {
         fetch('/settings/notifications/mark-all-read', {
-            method: 'POST'
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token() }}'
+            }
         })
         .then(response => {
             if (response.ok) {

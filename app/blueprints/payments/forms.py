@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import SelectField, FloatField, StringField, SubmitField
+from wtforms import SelectField, FloatField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Optional, ValidationError
 from app.utils.yemen_validators import PaymentValidators
 
@@ -21,6 +21,8 @@ class PaymentForm(FlaskForm):
     
     # Transfer Details
     transaction_reference = StringField('رقم العملية / السند')
+    
+    notes = TextAreaField('ملاحظات إضافية')
     
     submit = SubmitField('تسجيل الدفع')
 

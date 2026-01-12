@@ -87,6 +87,7 @@
                                 {% if booking.status == 'confirmed' %}
                                 <form method="POST" action="{{ url_for('bookings.check_in', booking_id=booking.id) }}"
                                       style="display: inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-sm btn-success"
                                             onclick="return confirm('هل أنت متأكد من تسجيل دخول هذا الحجز؟')">
                                         <i class="bi bi-box-arrow-in-right"></i>
@@ -95,6 +96,7 @@
                                 {% elif booking.status == 'checked_in' %}
                                 <form method="POST" action="{{ url_for('bookings.check_out', booking_id=booking.id) }}"
                                       style="display: inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-sm btn-warning"
                                             onclick="return confirm('هل أنت متأكد من تسجيل خروج هذا الحجز؟')">
                                         <i class="bi bi-box-arrow-left"></i>

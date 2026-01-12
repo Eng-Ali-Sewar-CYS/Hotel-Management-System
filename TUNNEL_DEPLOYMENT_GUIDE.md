@@ -1,66 +1,53 @@
-# 📚 دليل النشر عبر الأنفاق (Tunnel Deployment Guide)
+# 📚 دليل النشر عبر Cloudflare Tunnel
 
 ## نظرة عامة
 
-هذا الدليل يوضح كيفية نشر نظام إدارة الفنادق وإتاحته عبر الإنترنت باستخدام خدمات الأنفاق المجانية، مما يسمح لتطبيق الأندرويد بالاتصال بالخادم المحلي من أي مكان.
+هذا الدليل يوضح كيفية نشر نظام إدارة الفنادق وإتاحته عبر الإنترنت باستخدام Cloudflare Tunnel، مما يسمح لتطبيق الأندرويد بالاتصال بالخادم المحلي من أي مكان.
 
 ---
 
-## 🛠️ خيارات النشر المتاحة
+## 🛠️ المتطلبات
 
-### 1. Cloudflare Tunnel (موصى به)
-- **المميزات:** سريع، موثوق، مجاني، HTTPS تلقائي
-- **مناسب لـ:** الاستخدام الإنتاجي
-
-### 2. LocalTunnel
-- **المميزات:** سهل الإعداد، لا يحتاج تسجيل
-- **مناسب لـ:** الاختبار السريع
-
-### 3. Playit.gg
-- **المميزات:** جيد للشبكات المقيدة
-- **مناسب لـ:** المناطق ذات القيود الشبكية
+- **cloudflared.exe**: تحميله من [Cloudflare Downloads](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation/)
+- **Python 3.x**: لتشغيل السكربتات
+- **Docker**: لتشغيل الخادم (اختياري)
 
 ---
 
 ## 🚀 الإعداد السريع
 
-### الخطوة 1: تشغيل الخادم المحلي
+### الطريقة 1: السكربت التلقائي (موصى بها)
 
-```bash
-# تفعيل البيئة الافتراضية
-venv\Scripts\activate  # Windows
-source venv/bin/activate  # Linux/Mac
+```powershell
+# تشغيل الخادم مع النفق وتحديث تطبيق الأندرويد تلقائياً
+python start_cloudflare_tunnel.py
+```
 
-# تشغيل الخادم على المنفذ 5555
+### الطريقة 2: الأوامر اليدوية
+
+#### الخطوة 1: تشغيل الخادم
+
+```powershell
+# باستخدام Docker
+docker-compose up
+
+# أو مباشرة
 python run.py
 ```
 
-### الخطوة 2: اختيار خدمة النفق
+#### الخطوة 2: تشغيل Cloudflare Tunnel
 
-#### Cloudflare Tunnel
-
-```bash
-# تثبيت cloudflared
-npx -y cloudflared tunnel --url http://127.0.0.1:5555
+```powershell
+# في نافذة أوامر جديدة
+.\cloudflared.exe tunnel --url http://localhost:5000
 ```
 
 سيظهر رابط مثل: `https://random-words.trycloudflare.com`
 
-#### LocalTunnel
+#### الخطوة 3: تحديث تطبيق الأندرويد
 
-```bash
-# تشغيل مباشر
-npx -y localtunnel --port 5555
-
-# أو
-lt --port 5555
-```
-
-### الخطوة 3: تحديث تطبيق الأندرويد
-
-```java
-// في ملف Config.java
-public static final String BASE_URL = "https://your-tunnel-url.com";
+```powershell
+python update_android_url.py https://your-tunnel-url.trycloudflare.com
 ```
 
 ---
@@ -81,7 +68,7 @@ MAIL_USE_TLS=True
 API_KEY=hotel-guest-app-2026-secure-key
 JWT_SECRET_KEY=your-super-secret-jwt-key
 
-# Database (اختياري - PostgreSQL)
+# Database
 DATABASE_URL=postgresql://user:pass@host:5432/hotel_db
 ```
 
@@ -112,7 +99,7 @@ DATABASE_URL=postgresql://user:pass@host:5432/hotel_db
 ### من المتصفح
 
 ```
-https://your-tunnel-url.com/api/v1/health
+https://your-tunnel-url.trycloudflare.com/api/v1/health
 ```
 
 يجب أن تظهر:
@@ -138,7 +125,8 @@ https://your-tunnel-url.com/api/v1/health
 | فشل الاتصال | تحقق من تشغيل الخادم المحلي |
 | خطأ 401 | تحقق من API Key في التطبيق |
 | عدم وصول OTP | تحقق من إعدادات البريد في `.env` |
-| رابط لا يعمل | أعد تشغيل خدمة النفق |
+| رابط لا يعمل | أعد تشغيل Cloudflare Tunnel |
+| UnknownHostException | الرابط منتهي - شغّل نفق جديد |
 
 ---
 

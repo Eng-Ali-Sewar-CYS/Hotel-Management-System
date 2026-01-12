@@ -230,8 +230,16 @@
                         <span class="detail-value">{{ payment.booking.booking_number }}</span>
                     </div>
                     <div class="detail-item">
-                        <span class="detail-label">الغرفة:</span>
-                        <span class="detail-value">{{ payment.booking.room.room_number }} - {{ payment.booking.room.room_type }}</span>
+                        <span class="detail-label">الغرف:</span>
+                        <div class="detail-value text-end">
+                            {% if payment.booking.booked_rooms.count() > 0 %}
+                                {% for br in payment.booking.booked_rooms %}
+                                    <div>{{ br.room.room_number }} ({{ br.room.get_room_type_display() }})</div>
+                                {% endfor %}
+                            {% elif payment.booking.room %}
+                                {{ payment.booking.room.room_number }} - {{ payment.booking.room.room_type }}
+                            {% endif %}
+                        </div>
                     </div>
                     <div class="detail-item">
                         <span class="detail-label">تاريخ الدخول:</span>
@@ -255,11 +263,21 @@
                 </thead>
                 <tbody>
                     <!-- Room Charge -->
-                    <tr>
-                        <td><strong>إقامة الغرفة</strong></td>
-                        <td>{{ payment.booking.room.room_type }} - {{ payment.booking.room.room_number }}</td>
-                        <td class="text-end">{{ "%.2f"|format(payment.booking.subtotal) }} ريال</td>
-                    </tr>
+                    {% if payment.booking.booked_rooms.count() > 0 %}
+                        {% for br in payment.booking.booked_rooms %}
+                        <tr>
+                            <td><strong>إقامة الغرفة {{ br.room.room_number }}</strong></td>
+                            <td>{{ br.room.get_room_type_display() }} - {{ payment.booking.number_of_nights }} ليالي</td>
+                            <td class="text-end">{{ "%.2f"|format(br.price_per_night * payment.booking.number_of_nights) }} ريال</td>
+                        </tr>
+                        {% endfor %}
+                    {% elif payment.booking.room %}
+                        <tr>
+                            <td><strong>إقامة الغرفة</strong></td>
+                            <td>{{ payment.booking.room.room_type }} - {{ payment.booking.room.room_number }}</td>
+                            <td class="text-end">{{ "%.2f"|format(payment.booking.subtotal) }} ريال</td>
+                        </tr>
+                    {% endif %}
 
                     <!-- Service Requests -->
                     {% if payment.booking.service_requests %}

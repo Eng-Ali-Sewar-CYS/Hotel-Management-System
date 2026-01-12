@@ -150,6 +150,43 @@
 </div>
 
 {% block extra_js %}
-<!-- No extra JS needed, backend validation handles everything -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const phoneInput = document.getElementById('phone');
+    const nationalIdInput = document.getElementById('national_id');
+
+    // Phone Validation (Yemeni Format)
+    phoneInput.addEventListener('input', function() {
+        let val = this.value.trim();
+        // Remove spaces
+        val = val.replace(/\s/g, '');
+        
+        const mobileRegex = /^(70|71|73|77|78)\d{7}$/;
+        const landlineRegex = /^01\d{6}$/;
+
+        if (val === '') {
+            this.classList.remove('is-invalid', 'is-valid');
+        } else if (mobileRegex.test(val) || landlineRegex.test(val)) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        } else {
+            this.classList.remove('is-valid');
+            this.classList.add('is-invalid');
+        }
+    });
+
+    // National ID Validation
+    nationalIdInput.addEventListener('input', function() {
+        const val = this.value.trim();
+        if (val.length >= 10 && val.length <= 12 && /^\d+$/.test(val)) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        } else {
+            this.classList.remove('is-valid');
+            this.classList.add('is-invalid');
+        }
+    });
+});
+</script>
 {% endblock %}
 {% endblock %}

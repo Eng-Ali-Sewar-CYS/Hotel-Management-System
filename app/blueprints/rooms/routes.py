@@ -14,6 +14,8 @@ from datetime import datetime
 @login_required
 def list_rooms():
     """عرض قائمة الغرف"""
+    if not current_user.has_permission('view_rooms'):
+        return redirect(url_for('auth.unauthorized'))
     # الفلترة حسب الحالة
     status_filter = request.args.get('status', '')
     room_type_filter = request.args.get('room_type', '')
@@ -51,7 +53,7 @@ def list_rooms():
 def add_room():
     """إضافة غرفة جديدة"""
     # التحقق من الصلاحيات
-    if not current_user.is_admin():
+    if not current_user.has_permission('manage_rooms'):
         return redirect(url_for('auth.unauthorized'))
     
     if request.method == 'POST':
@@ -128,6 +130,8 @@ def add_room():
 @login_required
 def view_room(room_id):
     """عرض تفاصيل غرفة"""
+    if not current_user.has_permission('view_rooms'):
+        return redirect(url_for('auth.unauthorized'))
     room = Room.query.get_or_404(room_id)
     
     # الحصول على الحجوزات القادمة
@@ -147,7 +151,7 @@ def view_room(room_id):
 def edit_room(room_id):
     """تعديل غرفة"""
     # التحقق من الصلاحيات
-    if not current_user.is_admin():
+    if not current_user.has_permission('manage_rooms'):
         return redirect(url_for('auth.unauthorized'))
     
     room = Room.query.get_or_404(room_id)
@@ -232,7 +236,7 @@ def change_status(room_id):
 def delete_room(room_id):
     """حذف غرفة"""
     # التحقق من الصلاحيات
-    if not current_user.is_admin():
+    if not current_user.has_permission('manage_rooms'):
         return redirect(url_for('auth.unauthorized'))
     
     room = Room.query.get_or_404(room_id)
@@ -267,6 +271,9 @@ def delete_room(room_id):
 @login_required
 def housekeeping():
     """لوحة تحكم خدمات الغرف (Housekeeping)"""
+    if not current_user.has_permission('view_housekeeping'):
+        return redirect(url_for('auth.unauthorized'))
+        
     from app.services.room_service import RoomService
     cleaning_rooms = Room.query.filter_by(status='cleaning').all()
     maintenance_rooms = Room.query.filter_by(status='maintenance').all()
@@ -281,7 +288,9 @@ def housekeeping():
 @rooms_bp.route('/housekeeping/complete/<int:room_id>', methods=['POST'])
 @login_required
 def complete_cleaning(room_id):
-    """تأكيد الانتهاء من التنظيف أو الصيانة"""
+    if not current_user.has_permission('manage_housekeeping'):
+        return redirect(url_for('auth.unauthorized'))
+    
     from app.services.room_service import RoomService
     success, msg = RoomService.change_status(room_id, 'available', current_user, ip_address=request.remote_addr)
     

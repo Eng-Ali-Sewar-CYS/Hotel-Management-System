@@ -302,3 +302,37 @@ def get_stats():
     }
 
     return jsonify(stats)
+
+@smart_entry_bp.route('/api/generate-today', methods=['POST'])
+@login_required
+def generate_for_today():
+    """توليد رموز دخول لجميع حجوزات اليوم التي ليس لها رموز"""
+    if not current_user.has_permission('manage_smart_entry'):
+        return jsonify({'success': False, 'error': 'Unauthorized'}), 403
+        
+    from app.models.booking import Booking
+    from datetime import date
+    
+    # الحصول على الحجوزات النشطة اليوم (مؤكدة أو مسجل دخول) والتي ليس لها كود نشط
+    today = date.today()
+    bookings = Booking.query.filter(
+        Booking.status.in_(['confirmed', 'checked_in']),
+        Booking.check_in_date <= today,
+        Booking.check_out_date >= today
+    ).all()
+    
+    generated_count = 0
+    for booking in bookings:
+        # التحقق إذا كان لديه كود نشط
+        active_code = AccessCode.query.filter_by(booking_id=booking.id, is_active=True).first()
+        if not active_code:
+            try:
+                AccessCode.generate_for_booking(booking, created_by=current_user)
+                generated_count += 1
+            except Exception as e:
+                print(f"Error generating code for booking {booking.id}: {e}")
+                
+    return jsonify({
+        'success': True,
+        'message': f'تم توليد {generated_count} رمز دخول جديد بنجاح.'
+    })

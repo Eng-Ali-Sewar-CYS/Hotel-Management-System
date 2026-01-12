@@ -1,5 +1,6 @@
 package com.hotel.guestapp.adapters;
 
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,21 +34,36 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         holder.tvRoom.setText("غرفة رقم: " + booking.getRoom());
         holder.tvCheckIn.setText(booking.getCheck_in());
         holder.tvCheckOut.setText(booking.getCheck_out());
-        if (booking.getAmountDue() != null) {
-            holder.tvPrice.setText(String.format("المتبقي: %.0f ريال", booking.getAmountDue()));
+        
+        Double amountDue = booking.getAmountDue();
+        if (amountDue != null) {
+            holder.tvPrice.setText(String.format("المتبقي: %.0f ريال", amountDue));
         } else {
             holder.tvPrice.setText(String.format("%.0f ريال", booking.getTotalPrice()));
         }
 
-        // Show pay button if status is "confirmed" AND it's not fully paid
-        boolean needsPayment = (booking.getAmountDue() != null && booking.getAmountDue() > 0);
-        if ((booking.getStatus().equals("مؤكد") || booking.getStatus().contains("confirm")) && needsPayment) {
+        // Logic for Pay Button
+        // Show if status is Pending OR (Confirmed/CheckIn AND AmountDue > 0)
+        boolean isPending = booking.getStatus().contains("معلق") || booking.getStatus().toLowerCase().contains("pending");
+        boolean needsPayment = (amountDue != null && amountDue > 0);
+        
+        if (isPending || needsPayment) {
             holder.btnPay.setVisibility(View.VISIBLE);
+            
+            // Customize button text based on status
+            if (isPending) {
+                holder.btnPay.setText("ادفع لتأكيد الحجز");
+                holder.btnPay.setBackgroundColor(Color.parseColor("#FF9800")); // Orange
+            } else {
+                holder.btnPay.setText("دفع المتبقي");
+                holder.btnPay.setBackgroundColor(Color.parseColor("#4CAF50")); // Green
+            }
+            
             holder.btnPay.setOnClickListener(v -> {
                 android.content.Context context = v.getContext();
                 android.content.Intent intent = new android.content.Intent(context, com.hotel.guestapp.PaymentActivity.class);
                 intent.putExtra("BOOKING_NUMBER", booking.getNumber());
-                intent.putExtra("AMOUNT", booking.getAmountDue() != null ? booking.getAmountDue() : booking.getTotalPrice());
+                intent.putExtra("AMOUNT", amountDue != null ? amountDue : booking.getTotalPrice());
                 if (context instanceof android.app.Activity) {
                     ((android.app.Activity) context).startActivityForResult(intent, 1001);
                 } else {
@@ -58,11 +74,16 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             holder.btnPay.setVisibility(View.GONE);
         }
 
-        // Simple status color logic
-        if (booking.getStatus().contains("ملغي") || booking.getStatus().toLowerCase().contains("cancel")) {
-            holder.tvStatus.setTextColor(android.graphics.Color.RED);
+        // Status Color Logic
+        String status = booking.getStatus().toLowerCase();
+        if (status.contains("ملغي") || status.contains("cancel") || status.contains("refused")) {
+            holder.tvStatus.setTextColor(Color.RED);
+        } else if (status.contains("معلق") || status.contains("pending")) {
+            holder.tvStatus.setTextColor(Color.parseColor("#FF9800")); // Orange
+        } else if (status.contains("مكتمل") || status.contains("complete")) {
+            holder.tvStatus.setTextColor(Color.BLUE);
         } else {
-            holder.tvStatus.setTextColor(android.graphics.Color.parseColor("#4CAF50"));
+            holder.tvStatus.setTextColor(Color.parseColor("#4CAF50")); // Green (Confirmed/Active)
         }
     }
 

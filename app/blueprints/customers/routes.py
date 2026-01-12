@@ -13,12 +13,14 @@ from app import db
 @login_required
 def list_customers():
     """عرض قائمة العملاء"""
+    if not current_user.has_permission('view_customers'):
+        return redirect(url_for('auth.unauthorized'))
     # البحث
     search_query = request.args.get('search', '').strip()
     
     if search_query:
         # 1. Search by Name (Plaintext)
-        results = Customer.query.filter(Customer.full_name.contains(search_query)).all()
+        results = Customer.query.filter(Customer._full_name.contains(search_query)).all()
         
         # 2. Search by Hash (Exact match for phone or ID)
         customer_by_phone = Customer.find_by_phone(search_query)
@@ -41,6 +43,8 @@ def list_customers():
 @login_required
 def add_customer():
     """إضافة عميل جديد (Secure OTP Flow)"""
+    if not current_user.has_permission('manage_customers'):
+        return redirect(url_for('auth.unauthorized'))
     from app.blueprints.customers.forms import CustomerForm
     from app.models.pending_registration import PendingRegistration
     from app.utils.email_sender import send_otp_email
@@ -201,6 +205,8 @@ def verify_otp(pending_id):
 @login_required
 def view_customer(customer_id):
     """عرض تفاصيل عميل"""
+    if not current_user.has_permission('view_customers'):
+        return redirect(url_for('auth.unauthorized'))
     customer = Customer.query.get_or_404(customer_id)
     
     # الحصول على سجل الحجوزات
@@ -213,6 +219,8 @@ def view_customer(customer_id):
 @login_required
 def edit_customer(customer_id):
     """تعديل بيانات عميل"""
+    if not current_user.has_permission('manage_customers'):
+        return redirect(url_for('auth.unauthorized'))
     customer = Customer.query.get_or_404(customer_id)
     
     if request.method == 'POST':
