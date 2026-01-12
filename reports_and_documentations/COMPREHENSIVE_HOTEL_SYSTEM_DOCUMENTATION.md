@@ -2389,14 +2389,14 @@ TOTAL                 1245     45    96%
 
 
 ---
-<img width="1920" height="1080" alt="login_page" src="https://github.com/user-attachments/assets/be07ab75-dd7a-45eb-a063-b4066a0741c1" />
+<img width="1859" height="921" alt="image" src="https://github.com/user-attachments/assets/5362cf63-61ac-4bd5-bd2f-c4343af67c13" />
 
 ![Login Page]()
 ### 15.3 لوحة التحكم الرئيسية (Executive Dashboard)
 مركز العمليات الذي يعرض ملخصاً فورياً لحالة الفندق، الإشغال، والإيرادات مع رسوم بيانية تفاعلية.
 
 #### لقطة شاشة:
-<img width="1920" height="1080" alt="dashboard" src="https://github.com/user-attachments/assets/0fa5665c-a091-43f2-b864-58f77df6908f" />
+<img width="1920" height="940" alt="image" src="https://github.com/user-attachments/assets/391e1464-8f09-491e-86db-159b17256e1b" />
 
 ---
 
@@ -2404,7 +2404,9 @@ TOTAL                 1245     45    96%
 واجهة مخصصة للمديرين للتحكم في حسابات الموظفين وتعيين الأدوار (RBAC) بدقة.
 
 #### لقطة شاشة:
-<img width="1920" height="1080" alt="users_management" src="https://github.com/user-attachments/assets/b4ea363c-8511-4291-b955-adeac6d81cfd" />
+<img width="1914" height="920" alt="image" src="https://github.com/user-attachments/assets/a043a624-8979-4dca-8eee-7d21a7d6ca4f" />
+<img width="1661" height="884" alt="image" src="https://github.com/user-attachments/assets/d1748831-ccad-42da-b0b5-b5e52b592b08" />
+
 
 ---
 
@@ -2412,7 +2414,10 @@ TOTAL                 1245     45    96%
 قاعدة بيانات شاملة للعملاء مع تشفير البيانات الحساسة لضمان الخصوصية التامة.
 
 #### لقطة شاشة:
-<img width="1920" height="1080" alt="customers_management" src="https://github.com/user-attachments/assets/5977b3e8-1f50-4527-8615-c8075a865ea6" />
+<img width="1911" height="926" alt="image" src="https://github.com/user-attachments/assets/c3d61be0-9a05-49e8-93e5-73171a0f46b1" />
+<img width="1538" height="963" alt="image" src="https://github.com/user-attachments/assets/a3924152-1e9f-4da5-9cea-b572facbca14" />
+<img width="1633" height="921" alt="image" src="https://github.com/user-attachments/assets/c9e64478-8ab1-4e3b-a84c-e69484c497e4" />
+
 
 ---
 
@@ -2420,7 +2425,10 @@ TOTAL                 1245     45    96%
 عرض شبكي يوضح حالات الغرف (متاحة، محجوزة، قيد التنظيف) مع إيقونات تعبيرية.
 
 #### لقطة شاشة:
-<img width="1920" height="1080" alt="rooms_management" src="https://github.com/user-attachments/assets/9fcab191-26e1-4016-9234-2d55850421c3" />
+<img width="1893" height="897" alt="image" src="https://github.com/user-attachments/assets/d34463d6-ad66-4dc6-8181-c06c10eb9967" />
+<img width="1563" height="861" alt="image" src="https://github.com/user-attachments/assets/0092cf4f-b11e-485b-939b-6f6a3b918235" />
+<img width="1563" height="908" alt="image" src="https://github.com/user-attachments/assets/70ebcf2d-f66d-43e9-9b93-5e55fcdd2ba5" />
+
 
 ---
 
@@ -2428,7 +2436,10 @@ TOTAL                 1245     45    96%
 محرك الحجز الذي يمنع تعارض المواعيد ويدير عمليات تسجيل الدخول والخروج.
 
 #### لقطة شاشة:
-<img width="1920" height="1080" alt="booking_management" src="https://github.com/user-attachments/assets/4eeb41a2-655c-45ff-bcae-a0511528c152" />
+<img width="1920" height="959" alt="image" src="https://github.com/user-attachments/assets/b4e76df7-bc58-4a81-bad2-a74b3d3591eb" />
+<img width="1905" height="939" alt="image" src="https://github.com/user-attachments/assets/27332e30-cdbc-4300-bc2f-de607fcfe9c5" />
+<img width="1920" height="908" alt="image" src="https://github.com/user-attachments/assets/8fa887a5-61a7-4479-b313-2bde7e5a5c32" />
+
 
 ---
 
@@ -2436,7 +2447,9 @@ TOTAL                 1245     45    96%
 واجهة متقدمة للمراقبة الأمنية الحية وتلقي تنبيهات التهديدات في الوقت الحقيقي.
 
 #### لقطة شاشة:
-<img width="1920" height="1080" alt="Security_Operations_Center_(SOC)" src="https://github.com/user-attachments/assets/db4bc31e-3232-4cbd-9c83-99c8aef55d90" />
+<img width="1911" height="940" alt="image" src="https://github.com/user-attachments/assets/5885c6a1-93b8-4185-bb61-aa7ce8c79059" />
+<img width="1907" height="923" alt="image" src="https://github.com/user-attachments/assets/56218afc-dd64-4d2e-bb1c-19369b8c530f" />
+
 
 ---
 
@@ -2444,7 +2457,12 @@ TOTAL                 1245     45    96%
 بث حي ومباشر من جميع الكاميرات مع خريطة تفاعلية لمواقعها داخل الفندق.
 
 #### لقطة شاشة:
-<img width="1920" height="1080" alt="Monitoring" src="https://github.com/user-attachments/assets/2e4e360c-8563-4ec7-9eee-133598af53fe" />
+<img width="1910" height="909" alt="image" src="https://github.com/user-attachments/assets/8566bb50-4052-4e94-93df-8c201d966880" />
+<img width="1919" height="909" alt="image" src="https://github.com/user-attachments/assets/54a5fc7a-8e00-4fad-9f5e-f6d885969970" />
+<img width="1920" height="946" alt="image" src="https://github.com/user-attachments/assets/98fb1629-b247-4cdf-8dac-b209fe252b1f" />
+<img width="1722" height="934" alt="image" src="https://github.com/user-attachments/assets/8b29065d-600b-4063-8557-483896cd388d" />
+
+
 
 ---
 
@@ -2452,7 +2470,9 @@ TOTAL                 1245     45    96%
 تتبع جميع المعاملات المالية، الفواتير، والتحقق من عمليات الدفع البنكي.
 
 #### لقطة شاشة:
-<img width="1920" height="1080" alt="Payments" src="https://github.com/user-attachments/assets/c78c4840-d854-4c38-b6fa-37b143399c5c" />
+<img width="1896" height="922" alt="image" src="https://github.com/user-attachments/assets/0db62c2e-e070-4a56-ab62-cf8c9c1e775a" />
+<img width="1912" height="917" alt="image" src="https://github.com/user-attachments/assets/bcb25494-2663-4e7b-aa27-d583ceef27c1" />
+<img width="573" height="912" alt="image" src="https://github.com/user-attachments/assets/68a15ecc-44c7-42b4-82b6-59c03445d62b" />
 
 ---
 
@@ -2460,7 +2480,9 @@ TOTAL                 1245     45    96%
 واجهة لاستقبال وتنفيذ طلبات النزلاء (تنظيف، طعام، صيانة) بكفاءة عالية.
 
 #### لقطة شاشة:
-<img width="1920" height="1080" alt="Room_Services" src="https://github.com/user-attachments/assets/af0918de-a4e8-4642-9b2f-12f6c14cabb0" />
+<img width="1919" height="920" alt="image" src="https://github.com/user-attachments/assets/828f1e7a-e3bb-42e6-b190-3e74f0c92e6c" />
+<img width="1920" height="898" alt="image" src="https://github.com/user-attachments/assets/fb373615-b226-4fe0-958d-9862438248cc" />
+<img width="1920" height="914" alt="image" src="https://github.com/user-attachments/assets/374f43e7-e69b-4ce4-ae48-81d32b4bfbe0" />
 
 ---
 
@@ -2469,6 +2491,8 @@ TOTAL                 1245     45    96%
 
 #### لقطة شاشة:
 <img width="1920" height="1080" alt="Smart_Access" src="https://github.com/user-attachments/assets/77d71260-11e6-462b-84b1-b9816143ecb6" />
+<img width="1920" height="863" alt="image" src="https://github.com/user-attachments/assets/8800c6bd-92d3-427f-9edb-25411f098460" />
+<img width="1803" height="878" alt="image" src="https://github.com/user-attachments/assets/a3c53d34-cfb7-4cfb-89c3-a4719c7899a2" />
 
 ---
 
@@ -2485,6 +2509,8 @@ TOTAL                 1245     45    96%
 
 #### لقطة شاشة:
 <img width="1920" height="1080" alt="reports" src="https://github.com/user-attachments/assets/7a9b2300-41e9-4da2-8dd3-749197103ce9" />
+<img width="1920" height="994" alt="image" src="https://github.com/user-attachments/assets/ba41400c-ce0b-4d07-b7ab-2c220d4b035d" />
+<img width="1895" height="882" alt="image" src="https://github.com/user-attachments/assets/3dc283b4-1c2a-4727-9d9c-fada1dbbd59e" />
 
 ---
 
@@ -2493,6 +2519,10 @@ TOTAL                 1245     45    96%
 
 #### لقطة شاشة:
 <img width="1920" height="1080" alt="System_Settings" src="https://github.com/user-attachments/assets/97b60766-b65b-4338-a345-43efce70bc44" />
+<img width="1918" height="918" alt="image" src="https://github.com/user-attachments/assets/d7d7e803-26b1-4f3c-81ac-85c5861714d3" />
+<img width="1920" height="885" alt="image" src="https://github.com/user-attachments/assets/fe200af3-259d-4a10-8a08-bcd03387d2e6" />
+<img width="1920" height="913" alt="image" src="https://github.com/user-attachments/assets/c2048ef6-e2c6-4e09-bf71-7a6f64d8f6ac" />
+
 
 ---
 
@@ -2503,6 +2533,32 @@ TOTAL                 1245     45    96%
 - **الدفع البنكي الآمن:** واجهة دفع متطورة تدعم التحقق بـ OTP لضمان أعلى مستويات الأمان.
 - **إدارة الخدمات:** طلب الخدمات الفندقية (Room Service) وتتبع حالة الطلبات مباشرة.
 - **التواصل الذكي:** استلام إشعارات الحجز ورموز الـ QR Code للدخول الذكي.
+###لقطات شاشة لبعض الواجهات الخاصة بالتطبيق:
+تسجيل الدخول
+<img width="576" height="1280" alt="image" src="https://github.com/user-attachments/assets/ae728025-ddb2-4f39-9fae-c6d66d08ce2b" />
+انشاء حساب
+<img width="576" height="1280" alt="image" src="https://github.com/user-attachments/assets/b3d2498b-2c5e-4d51-881c-ab3c6b0f78d1" />
+
+قائمة الغرف
+<img width="576" height="1280" alt="image" src="https://github.com/user-attachments/assets/aba04f94-f22f-4974-9c46-d55c9ca019d8" />
+طلب الخدمات
+<img width="576" height="1280" alt="image" src="https://github.com/user-attachments/assets/02b0adca-47bf-48cb-adeb-f674dc7852c2" />
+
+قائمة الحجوزات
+<img width="576" height="1280" alt="image" src="https://github.com/user-attachments/assets/d9fadce9-df8f-4e26-99d7-9f56a28953fb" />
+<img width="576" height="1280" alt="image" src="https://github.com/user-attachments/assets/361a83fa-d6e3-4dcd-b3d7-9cac24a7d286" />
+
+المفتاح الرقمي
+<img width="576" height="1280" alt="image" src="https://github.com/user-attachments/assets/35d9b10a-2fb2-480d-95a1-a10d57ae3c11" />
+واجهة الدفع 
+<img width="576" height="1280" alt="image" src="https://github.com/user-attachments/assets/76a19873-2cb9-4042-96f3-cc9a8cb97201" />
+
+بريد  تاكيد الحجز
+<img width="576" height="1280" alt="image" src="https://github.com/user-attachments/assets/3bd69694-86ab-4856-af0d-1a1276430d74" />
+
+بريد فاتورة الدفع
+<img width="576" height="1280" alt="image" src="https://github.com/user-attachments/assets/d93ef377-7c8e-457a-a3ba-bf034d986527" />
+
 
 ---
 
