@@ -3211,6 +3211,8 @@ export DATABASE_URL=postgresql://user:password@localhost/hotel_db
 
 
 ![Data Flow Diagram](DFD.jpg)
+![DFD](https://github.com/user-attachments/assets/2d3056da-ba17-4afa-8c0b-7a4c2de96a5e)
+
 
 ### 24.2 تحليل التهديدات (STRIDE Analysis)
 بناءً على المخطط، تم تحليل التهديدات وفق نموذج **STRIDE**:
