@@ -3210,6 +3210,7 @@ export DATABASE_URL=postgresql://user:password@localhost/hotel_db
 تم إجراء تحليل شامل للتهديدات الأمنية باستخدام أداة **Microsoft Threat Modeling Tool 2016** لضمان تحديد وتخفيف المخاطر المحتملة في جميع طبقات النظام.
 
 
+![Data Flow Diagram](DFD.jpg)
 
 ### 24.2 تحليل التهديدات (STRIDE Analysis)
 بناءً على المخطط، تم تحليل التهديدات وفق نموذج **STRIDE**:
