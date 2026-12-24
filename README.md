@@ -93,7 +93,7 @@
 ### ⚡ التثبيت
 
 ```bash
-git clone https://github.com/Eng-sadiq-CYS-su/Hotel-Management-System.git
+git clone https://github.com/Eng-Ali-Sewar-CYS/Hotel-Management-System.git
 cd Hotel-Management-System
 # استنساخ المشروع
 
@@ -289,13 +289,9 @@ SECURITY_HEADERS = {
 
 ---
 
-## 📞 الدعم والتواصل
+## 👥 المساهمات
 
-### 👨‍💻 المطور
-**صادق صالح الموبدي**
-- 📧 البريد: 24164164@su.edu.ye
-- 📱 الهاتف: +967-782764176
-- 🌐 GitHub: [Eng-sadiq-CYS-su](https://github.com/Eng-sadiq-CYS-su)
+هذا النظام مشروع جماعي، وتبقى حقوق جميع أعضاء الفريق محفوظة. للاطلاع على المساهمات والتعديلات السابقة، راجع [سجل المساهمات والتعديلات](https://github.com/Eng-Ali-Sewar-CYS/Hotel-Management-System/commits/main) و[دليل المساهمة](CONTRIBUTING.md).
 
 ---
 
