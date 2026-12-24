@@ -9,6 +9,14 @@
 
 نظام إدارة فنادق شامل ومتكامل مبني بتقنية Flask مع **تطبيق أندرويد** ودعم كامل للغة العربية وميزات أمان متقدمة.
 
+### صاحب هذه النسخة وأحد أعضاء فريق المشروع
+
+<a href="https://github.com/Eng-Ali-Sewar-CYS"><img src="https://avatars.githubusercontent.com/u/253810944?v=4" width="72" alt="Ali Hameed Sewar" /></a>
+
+**Ali Hameed Sewar** — [@Eng-Ali-Sewar-CYS](https://github.com/Eng-Ali-Sewar-CYS)
+
+هذه نسخة من مشروع الفريق، مع الحفاظ على حقوق ومساهمات جميع أعضاء الفريق وتاريخ التطوير الأصلي.
+
 **[📖 التوثيق الشامل](reports_and_documentations/COMPREHENSIVE_HOTEL_SYSTEM_DOCUMENTATION.md)** | **[🚀 البدء السريع](#-البدء-السريع)** | **[📚 المساهمة](CONTRIBUTING.md)**
 
 ---
